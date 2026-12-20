@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://evan-patruno-art.vercel.app/sitemap.xml
+Sitemap: https://art.evanpatruno.ca/sitemap.xml

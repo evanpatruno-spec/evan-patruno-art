@@ -1905,7 +1905,7 @@ export default function App() {
               </div>
               
               <a href="/" className="btn-secondary" style={{ display: 'inline-block', marginTop: '30px', padding: '10px 20px', borderRadius: '10px' }}>
-                Retourner sur evanpatruno.art
+                Retourner sur art.evanpatruno.ca
               </a>
             </div>
           ) : (
@@ -5343,7 +5343,7 @@ export default function App() {
               item: {
                 '@type': 'Product',
                 name: piece.title,
-                image: `https://evan-patruno-art.vercel.app${piece.image}`,
+                image: `https://art.evanpatruno.ca${piece.image}`,
                 description: piece.story || `${piece.title} — ${piece.wood} & ${piece.mediums}`,
                 brand: {
                   '@type': 'Brand',
@@ -5352,7 +5352,7 @@ export default function App() {
                 material: `${piece.wood}, ${piece.mediums}`,
                 offers: {
                   '@type': 'Offer',
-                  url: `https://evan-patruno-art.vercel.app/?piece=${piece.id}`,
+                  url: `https://art.evanpatruno.ca/?piece=${piece.id}`,
                   priceCurrency: 'CAD',
                   price: parseInt(String(piece.price).replace(/[^\d]/g, ''), 10) || 40,
                   availability:
