@@ -3436,7 +3436,7 @@ export default function App() {
             <div className="about-media-col">
               <div className="about-profile-card glass" id="profile-card">
                 <div className="about-image-frame" style={{ overflow: 'hidden' }}>
-                  <img src="/assets/evan-photo.webp" alt="Evan Patruno" width="500" height="500" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src="/assets/evan-photo.webp?v=2" alt="Evan Patruno" width="500" height="500" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }} />
                 </div>
                 <div className="about-badge-social">
                   <h4 style={{ fontWeight: 700, fontSize: '1.2rem', marginBottom: '4px' }}>Evan Patruno</h4>
@@ -5627,7 +5627,7 @@ export default function App() {
                 width: '42px', 
                 height: '42px', 
                 borderRadius: '50%', 
-                background: 'url(\'https://www.evanpatruno.ca/Photo%20de%20profil%20courtier%20Pro%20N%20Plex.jpg\') center/cover', 
+                background: '#1a0a16 url(\'/assets/evan-photo.webp?v=2\') center top/cover', 
                 border: '2px solid rgba(255,255,255,0.3)', 
                 flexShrink: 0 
               }}
