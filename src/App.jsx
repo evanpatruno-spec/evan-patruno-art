@@ -2141,7 +2141,7 @@ export default function App() {
               </h1>
               
               <p className="hero-description">
-                Ébénisterie époxy, sculptures lumineuses Orbéus, bijoux en bois de rose et créations sur mesure — façonnés au Québec.
+                Ébénisterie époxy, sculptures Orbéus, bijoux et créations sur mesure au Québec.
               </p>
               
               <div className="hero-ctas">
@@ -2341,7 +2341,7 @@ export default function App() {
                   name="gallerySearch"
                   type="text"
                   className="gallery-search-input"
-                  placeholder="Rechercher une œuvre (bois de rose, émeraude, frêne, ambre...)"
+                  placeholder="Rechercher une œuvre..."
                   value={gallerySearch}
                   onChange={(e) => setGallerySearch(e.target.value)}
                   aria-label="Rechercher dans la galerie"
