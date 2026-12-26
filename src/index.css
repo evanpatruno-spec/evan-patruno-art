@@ -4802,8 +4802,18 @@ li,
 .orbeus-banner-compact,
 .stock-label-mobile,
 .quick-add-mobile,
-.modal-cart-mobile-label {
+.modal-cart-mobile-label,
+.portfolio-mobile-tools,
+.filter-label-mobile,
+.art-quick-fab,
+.capability-photo,
+.capability-title-short {
   display: none;
+}
+
+.filter-label-desktop,
+.capability-title-full {
+  display: inline;
 }
 
 .orbeus-banner-full {
@@ -5482,6 +5492,50 @@ body.blacklight-mode .btn-cta-nav:hover {
 }
 
 @media (max-width: 640px) {
+  .editorial-catalog-tag,
+  .section-subtitle {
+    display: none;
+  }
+
+  .section-header {
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .section-title {
+    font-size: 1.45rem;
+    margin-bottom: 0;
+    padding: 0;
+  }
+
+  section,
+  .rounded-section {
+    padding: 28px 14px !important;
+  }
+
+  .hero-section {
+    padding: 66px 14px 20px !important;
+  }
+
+  .hero-split-layout {
+    gap: 12px;
+  }
+
+  .hero-content-col .badge {
+    margin-bottom: 4px;
+    font-size: 0.65rem;
+  }
+
+  .hero-title {
+    font-size: clamp(1.85rem, 7.8vw, 2.3rem);
+    margin-bottom: 12px;
+  }
+
+  .hero-description,
+  .hero-stat-pill span {
+    display: none;
+  }
+
   .hero-ctas {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -5493,14 +5547,14 @@ body.blacklight-mode .btn-cta-nav:hover {
   .hero-ctas .btn-primary,
   .hero-ctas .btn-secondary {
     width: 100%;
-    padding: 12px 10px;
-    font-size: 0.84rem;
-    border-radius: 14px;
+    padding: 10px 10px;
+    font-size: 0.82rem;
+    border-radius: 12px;
     white-space: nowrap;
   }
 
   .hero-showcase-featured {
-    aspect-ratio: 16 / 9.5;
+    aspect-ratio: 16 / 10;
   }
 
   .hero-showcase-subgrid {
@@ -5517,18 +5571,80 @@ body.blacklight-mode .btn-cta-nav:hover {
   }
 
   .hero-showcase-subgrid .hero-showcase-card {
-    flex: 0 0 74%;
-    min-width: 220px;
-    max-width: 260px;
-    aspect-ratio: 16 / 11;
+    flex: 0 0 68%;
+    min-width: 195px;
+    max-width: 240px;
+    aspect-ratio: 4 / 3;
     scroll-snap-align: start;
   }
 
-  .orbeus-cta-banner {
-    padding: 12px 14px;
+  .hero-quick-stats {
+    padding: 8px 0;
+  }
+
+  /* Portfolio compact visual header + collapsible search/sort */
+  #portfolio .section-header.portfolio-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    border-radius: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
+  }
+
+  .portfolio-mobile-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .portfolio-tool-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .portfolio-tool-btn.active {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: rgba(212, 175, 55, 0.5);
+    color: #f3e5ab;
+  }
+
+  .filter-label-desktop {
+    display: none;
+  }
+
+  .filter-label-mobile {
+    display: inline;
+  }
+
+  .gallery-filters {
+    padding: 0 24px 8px 0;
+    margin-bottom: 12px;
+    gap: 6px;
+  }
+
+  .filter-btn {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  .orbeus-cta-banner.orbeus-only-mobile {
+    display: none;
+  }
+
+  .orbeus-cta-banner {
+    padding: 11px 13px;
+    gap: 10px;
+    border-radius: 12px;
+    margin-bottom: 12px;
     background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(176, 84, 156, 0.12));
   }
 
@@ -5542,20 +5658,25 @@ body.blacklight-mode .btn-cta-nav:hover {
     justify-content: space-between;
     width: 100%;
     gap: 10px;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: #f3e5ab;
   }
 
-  /* Frameless compact mobile toolbar */
+  /* Collapsed by default on mobile; opens on 🔍 tap */
   .gallery-toolbar {
+    display: none;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
     padding: 0;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     background: none;
     border: none;
+  }
+
+  .gallery-toolbar.mobile-tools-open {
+    display: flex;
   }
 
   .gallery-toolbar-search-row {
@@ -5569,29 +5690,7 @@ body.blacklight-mode .btn-cta-nav:hover {
   }
 
   .gallery-view-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .gallery-view-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(12, 4, 14, 0.65);
-    color: var(--text-secondary);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-
-  .gallery-view-btn.active {
-    background: rgba(212, 175, 55, 0.16);
-    border-color: rgba(212, 175, 55, 0.55);
-    color: #f3e5ab;
+    display: none;
   }
 
   .gallery-toolbar-actions {
@@ -5621,28 +5720,49 @@ body.blacklight-mode .btn-cta-nav:hover {
     padding: 8px 10px;
   }
 
-  /* 2-column photo-first gallery grid on mobile */
+  /* Ultra-visual 2-column gallery grid on mobile */
   .gallery-grid.mobile-grid-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
   }
 
   .gallery-grid.mobile-grid-2 .art-card {
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.07) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border: none !important;
     box-shadow: none;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(255, 255, 255, 0.025);
   }
 
   .gallery-grid.mobile-grid-2 .art-image-wrapper {
-    aspect-ratio: 1 / 1.05;
+    aspect-ratio: 4 / 4.6;
+    border-radius: 14px;
+  }
+
+  .gallery-grid.mobile-grid-2 .art-quick-fab {
+    display: inline-flex;
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 12;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(18, 4, 16, 0.84);
+    color: #f3e5ab;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
   }
 
   .gallery-grid.mobile-grid-2 .museum-catalog-pill,
   .gallery-grid.mobile-grid-2 .museum-plaque-header,
   .gallery-grid.mobile-grid-2 .art-desc,
-  .gallery-grid.mobile-grid-2 .museum-plaque-specs {
+  .gallery-grid.mobile-grid-2 .museum-plaque-specs,
+  .gallery-grid.mobile-grid-2 .art-card-mobile-quick-action {
     display: none !important;
   }
 
@@ -5651,49 +5771,155 @@ body.blacklight-mode .btn-cta-nav:hover {
     left: 8px;
     right: auto;
     padding: 3px 7px;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     max-width: calc(100% - 16px);
     border-radius: 6px;
   }
 
   .gallery-grid.mobile-grid-2 .art-info {
-    padding: 10px 10px 11px;
-    gap: 6px;
+    padding: 8px 6px 10px;
+    gap: 4px;
     background: transparent;
     border-top: none;
   }
 
   .gallery-grid.mobile-grid-2 .art-title {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     line-height: 1.25;
     margin-bottom: 0;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
   .gallery-grid.mobile-grid-2 .art-footer {
     border-top: none;
-    padding-top: 4px;
-    gap: 6px !important;
+    padding-top: 0;
+    gap: 0 !important;
   }
 
   .gallery-grid.mobile-grid-2 .art-status {
-    font-size: 0.68rem;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .gallery-grid.mobile-grid-2 .art-status .status-dot {
+    width: 7px;
+    height: 7px;
   }
 
   .gallery-grid.mobile-grid-2 .art-price {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #f3e5ab;
   }
 
-  .gallery-grid.mobile-grid-2 .art-card-mobile-quick-action {
-    padding: 7px 8px !important;
-    font-size: 0.74rem !important;
-    border-radius: 10px !important;
-    margin-top: 2px !important;
-    gap: 5px !important;
+  /* 2-column visual photo mosaic for #materials on mobile */
+  #materials .pigments-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  #materials .capability-card {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    padding: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    align-items: flex-start !important;
+    background: linear-gradient(135deg, rgba(135, 50, 118, 0.3), rgba(18, 4, 16, 0.92)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+  }
+
+  #materials .capability-photo {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  #materials .capability-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(12, 3, 12, 0.1) 0%, rgba(12, 3, 12, 0.86) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #materials .capability-icon {
+    position: relative;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    font-size: 1.15rem;
+    background: rgba(18, 4, 16, 0.62);
+    border: none;
+    margin-bottom: auto;
+    border-radius: 9px;
+  }
+
+  #materials .capability-body {
+    position: relative;
+    z-index: 2;
+  }
+
+  #materials .capability-body .pigment-name {
+    margin: 0;
+  }
+
+  #materials .capability-title-full,
+  #materials .capability-body .pigment-desc {
+    display: none;
+  }
+
+  #materials .capability-title-short {
+    display: inline;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  /* Compact 2-column Devis choices, 3x2 Instagram mosaic, concise About */
+  .choices-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .choice-card {
+    padding: 14px 10px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .choice-desc {
+    display: none;
+  }
+
+  .instagram-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  .instagram-item {
+    border-radius: 6px;
+    border: none;
+  }
+
+  .about-features,
+  .about-text-col p:nth-of-type(2) {
+    display: none;
   }
 
   /* Optional 1-column expanded mobile list view */

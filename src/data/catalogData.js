@@ -456,14 +456,14 @@ export const portfolioItems = [
 ];
 
 export const craftCapabilities = [
-  { type: 'lumiere', name: 'Sculptures Lumineuses · Orbéus', icon: '✨', desc: 'Sculptures murales architecturales modulaires en PLA minéral mat avec rétroéclairage LED 12 V dissimulé (Grands Formats 60–70 cm et Anneau Mini 220 mm à 45 inserts).' },
-  { type: 'ébénisterie', name: 'Ébénisterie & Mobilier Résine', icon: '🪵', desc: 'Conception et fabrication de tables rivières haut de gamme et objets de service en bois nobles (noyer, érable, cèdre) combinés à de la résine époxy.' },
-  { type: 'bijoux', name: 'Bijoux en Bois & Résine', icon: '💎', desc: 'Façonnage de pièces d\'orfèvrerie brute, pendentifs, bagues et colliers alliant l\'essence naturelle du bois de rose à la transparence colorée de l\'époxy.' },
-  { type: 'laser', name: 'Gravure & Découpe Laser 4\'x4\'', icon: '📐', desc: 'Marquage et découpe de précision grand format (jusqu\'à 4 pieds par 4 pieds) sur bois massif, acrylique et cuir pour enseignes, décors multicouches et logos.' },
-  { type: 'peinture', name: 'Toiles d\'Art & Peinture Acrylique', icon: '🎨', desc: 'Création d\'œuvres abstraites et toiles Fluid Art (pouring) aux textures fluides et organiques évoquant le cosmos ou des textures minérales.' },
-  { type: 'impression3d', name: 'Impression 3D Multicolore (Bambu P1S)', icon: '⚙️', desc: 'Fabrication additive haute vitesse et multicolore (jusqu\'à 4 couleurs par pièce) pour du prototypage fonctionnel, pièces de rechange ou décors personnalisés.' },
-  { type: 'kumihimo', name: 'Bracelets & Tressage Kumihimo', icon: '🧶', desc: 'Tissage artisanal traditionnel japonais réalisé entièrement à la main avec des cordons en soie, coton ciré ou polyester pour des bracelets uniques.' },
-  { type: 'drone', name: 'Production Média & Drone (DJI Mini 3 Pro)', icon: '🚁', desc: 'Captations aériennes haute résolution (photos 48 Mpx et vidéos 4K) pour suivis de chantiers, imagerie immobilière ou contenus artistiques.' }
+  { type: 'lumiere', name: 'Sculptures Lumineuses · Orbéus', shortName: 'Orbéus LED', icon: '✨', image: '/assets/lumieres/gf-saturne-01-salon.webp', desc: 'Sculptures murales architecturales modulaires en PLA minéral mat avec rétroéclairage LED 12 V dissimulé (Grands Formats 60–70 cm et Anneau Mini 220 mm à 45 inserts).' },
+  { type: 'ébénisterie', name: 'Ébénisterie & Mobilier Résine', shortName: 'Tables Époxy', icon: '🪵', image: '/assets/table-ronde-turquoise.webp', desc: 'Conception et fabrication de tables rivières haut de gamme et objets de service en bois nobles (noyer, érable, cèdre) combinés à de la résine époxy.' },
+  { type: 'bijoux', name: 'Bijoux en Bois & Résine', shortName: 'Bijoux Résine', icon: '💎', image: '/assets/bijoux/1792105593282.webp', desc: 'Façonnage de pièces d\'orfèvrerie brute, pendentifs, bagues et colliers alliant l\'essence naturelle du bois de rose à la transparence colorée de l\'époxy.' },
+  { type: 'laser', name: 'Gravure & Découpe Laser 4\'x4\'', shortName: "Laser 4'×4'", icon: '📐', desc: 'Marquage et découpe de précision grand format (jusqu\'à 4 pieds par 4 pieds) sur bois massif, acrylique et cuir pour enseignes, décors multicouches et logos.' },
+  { type: 'peinture', name: 'Toiles d\'Art & Peinture Acrylique', shortName: 'Toiles Fluid Art', icon: '🎨', image: '/assets/pouring-exoplanete.webp', desc: 'Création d\'œuvres abstraites et toiles Fluid Art (pouring) aux textures fluides et organiques évoquant le cosmos ou des textures minérales.' },
+  { type: 'impression3d', name: 'Impression 3D Multicolore (Bambu P1S)', shortName: 'Impression 3D', icon: '⚙️', image: '/assets/lumieres/mini-ruche-duo.webp', desc: 'Fabrication additive haute vitesse et multicolore (jusqu\'à 4 couleurs par pièce) pour du prototypage fonctionnel, pièces de rechange ou décors personnalisés.' },
+  { type: 'kumihimo', name: 'Bracelets & Tressage Kumihimo', shortName: 'Kumihimo', icon: '🧶', desc: 'Tissage artisanal traditionnel japonais réalisé entièrement à la main avec des cordons en soie, coton ciré ou polyester pour des bracelets uniques.' },
+  { type: 'drone', name: 'Production Média & Drone (DJI Mini 3 Pro)', shortName: 'Drone 4K', icon: '🚁', image: '/assets/sunset-montreal.webp', desc: 'Captations aériennes haute résolution (photos 48 Mpx et vidéos 4K) pour suivis de chantiers, imagerie immobilière ou contenus artistiques.' }
 ];
 
 export const defaultMockEstimates = [

@@ -101,6 +101,7 @@ export default function App() {
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [mobileGalleryView, setMobileGalleryView] = useState('grid');
   const [mobileContactSheetOpen, setMobileContactSheetOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   // Fetch live exchange rates (CAD -> USD, EUR) with fallback
   useEffect(() => {
@@ -2235,12 +2236,41 @@ export default function App() {
 
         {/* PORTFOLIO GALLERY */}
         <section id="portfolio" className="scroll-reveal">
-          <div className="section-header animate-fade-in">
+          <div className="section-header animate-fade-in portfolio-header-bar">
             <span className="editorial-catalog-tag">N° 01 — GALERIE &amp; ARCHIVES D'ATELIER</span>
             <h2 className="section-title">Mes Créations</h2>
             <p className="section-subtitle">
               Explorez mon travail à travers les différents domaines d'artisanat. Chaque pièce est entièrement unique et fabriquée dans mon atelier.
             </p>
+            <div className="portfolio-mobile-tools" role="group" aria-label="Outils galerie mobile">
+              <button
+                type="button"
+                className={`portfolio-tool-btn ${mobileSearchOpen || gallerySearch || onlyAvailableFilter || gallerySort !== 'default' ? 'active' : ''}`}
+                onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+                aria-label="Rechercher et filtrer"
+                title="Rechercher et trier"
+              >
+                <Search size={16} />
+              </button>
+              <button
+                type="button"
+                className={`portfolio-tool-btn ${mobileGalleryView === 'grid' ? 'active' : ''}`}
+                onClick={() => setMobileGalleryView('grid')}
+                aria-label="Vue grille 2 colonnes"
+                title="Grille"
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                type="button"
+                className={`portfolio-tool-btn ${mobileGalleryView === 'list' ? 'active' : ''}`}
+                onClick={() => setMobileGalleryView('list')}
+                aria-label="Vue large 1 colonne"
+                title="Liste"
+              >
+                <List size={16} />
+              </button>
+            </div>
           </div>
 
           {/* Filter Bar with Live Artwork Counters (#17) */}
@@ -2250,7 +2280,8 @@ export default function App() {
               onClick={() => setGalleryFilter('all')}
               id="filter-all"
             >
-              <span>Tout voir</span>
+              <span className="filter-label-desktop">Tout voir</span>
+              <span className="filter-label-mobile">Tout</span>
               <span className="filter-count-pill">{visibleCreations.length}</span>
             </button>
             <button 
@@ -2258,7 +2289,8 @@ export default function App() {
               onClick={() => setGalleryFilter('lumiere')}
               id="filter-lumiere"
             >
-              <span>✨ Sculptures Lumineuses</span>
+              <span className="filter-label-desktop">✨ Sculptures Lumineuses</span>
+              <span className="filter-label-mobile">✨ Orbéus</span>
               <span className="filter-count-pill">{visibleCreations.filter(i => i.category === 'lumiere').length}</span>
             </button>
             <button 
@@ -2266,7 +2298,8 @@ export default function App() {
               onClick={() => setGalleryFilter('table')}
               id="filter-tables"
             >
-              <span>🪵 Tables &amp; Mobilier</span>
+              <span className="filter-label-desktop">🪵 Tables &amp; Mobilier</span>
+              <span className="filter-label-mobile">🪵 Tables</span>
               <span className="filter-count-pill">{visibleCreations.filter(i => i.category === 'table').length}</span>
             </button>
             <button 
@@ -2274,7 +2307,8 @@ export default function App() {
               onClick={() => setGalleryFilter('jewelry')}
               id="filter-jewelry"
             >
-              <span>💎 Bijoux Résine</span>
+              <span className="filter-label-desktop">💎 Bijoux Résine</span>
+              <span className="filter-label-mobile">💎 Bijoux</span>
               <span className="filter-count-pill">{visibleCreations.filter(i => i.category === 'jewelry').length}</span>
             </button>
             <button 
@@ -2282,7 +2316,8 @@ export default function App() {
               onClick={() => setGalleryFilter('lichtenberg')}
               id="filter-lichtenberg"
             >
-              <span>⚡ Lichtenberg</span>
+              <span className="filter-label-desktop">⚡ Lichtenberg</span>
+              <span className="filter-label-mobile">⚡ Fractales</span>
               <span className="filter-count-pill">{visibleCreations.filter(i => i.category === 'lichtenberg').length}</span>
             </button>
             <button 
@@ -2290,7 +2325,8 @@ export default function App() {
               onClick={() => setGalleryFilter('laser')}
               id="filter-laser"
             >
-              <span>🎨 Gravure &amp; Laser</span>
+              <span className="filter-label-desktop">🎨 Gravure &amp; Laser</span>
+              <span className="filter-label-mobile">🎨 Toiles</span>
               <span className="filter-count-pill">{visibleCreations.filter(i => i.category === 'laser').length}</span>
             </button>
             <button 
@@ -2298,13 +2334,14 @@ export default function App() {
               onClick={() => setGalleryFilter('sold')}
               id="filter-sold"
             >
-              <span>📜 Projets Réalisés</span>
+              <span className="filter-label-desktop">📜 Projets Réalisés</span>
+              <span className="filter-label-mobile">📜 Vendus</span>
               <span className="filter-count-pill">{visibleCreations.filter(i => i.status === 'sold').length}</span>
             </button>
           </div>
 
           {(galleryFilter === 'lumiere' || galleryFilter === 'all') && (
-            <div className="glass orbeus-cta-banner">
+            <div className={`glass orbeus-cta-banner ${galleryFilter === 'all' ? 'orbeus-only-mobile' : ''}`}>
               <div className="orbeus-banner-full">
                 <span style={{ fontSize: '0.94rem', color: 'var(--text-primary)' }}>
                   Envie de tester les <strong>45 inserts</strong> dans le simulateur LED en direct ou comparer l’échelle Mini vs Grand Format ?
@@ -2332,7 +2369,7 @@ export default function App() {
           )}
 
           {/* Search, In-Stock Quick Filter & Sort Toolbar (#3, #4) */}
-          <div className="gallery-toolbar">
+          <div className={`gallery-toolbar ${mobileSearchOpen || gallerySearch || onlyAvailableFilter ? 'mobile-tools-open' : ''}`}>
             <div className="gallery-toolbar-search-row">
               <div className="gallery-search-box">
                 <Search size={16} className="gallery-search-icon" />
@@ -2399,10 +2436,10 @@ export default function App() {
                 onChange={(e) => setGallerySort(e.target.value)}
                 aria-label="Trier les créations"
               >
-                <option value="default">Trier : Ordre d'atelier</option>
-                <option value="available-first">Trier : Disponibles d'abord</option>
-                <option value="price-asc">Trier : Prix croissant</option>
-                <option value="price-desc">Trier : Prix décroissant</option>
+                <option value="default">Tri : Atelier</option>
+                <option value="available-first">Tri : Disponibles</option>
+                <option value="price-asc">Tri : Prix ↑</option>
+                <option value="price-desc">Tri : Prix ↓</option>
               </select>
             </div>
           </div>
@@ -2427,6 +2464,20 @@ export default function App() {
                     )}
                     <div className="art-epoxy-sheen" aria-hidden="true"></div>
                     <img src={item.image} alt={item.title} className="art-image" width="600" height="450" loading="lazy" decoding="async" />
+                    {item.status === 'available' && !item.price.toLowerCase().includes('demande') && (
+                      <button
+                        type="button"
+                        className="art-quick-fab"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAddToCart(item);
+                        }}
+                        aria-label={`Ajouter ${item.title} au panier`}
+                        title="Ajouter au panier"
+                      >
+                        <ShoppingBag size={14} />
+                      </button>
+                    )}
                   </div>
                   
                   <div className="art-info">
@@ -2539,11 +2590,23 @@ export default function App() {
           <div className="pigments-grid">
             {craftCapabilities.map((item, idx) => (
               <div key={idx} className="pigment-card glass capability-card">
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="capability-photo"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 <div className="capability-icon">
                   {item.icon}
                 </div>
                 <div className="capability-body">
-                  <h3 className="pigment-name">{item.name}</h3>
+                  <h3 className="pigment-name">
+                    <span className="capability-title-full">{item.name}</span>
+                    <span className="capability-title-short">{item.shortName || item.name}</span>
+                  </h3>
                   <p className="pigment-desc">{item.desc}</p>
                 </div>
               </div>
