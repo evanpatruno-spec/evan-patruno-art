@@ -1100,6 +1100,7 @@ export default function App() {
       lumiere: 'lumiere',
       'ébénisterie': 'table',
       bijoux: 'jewelry',
+      lichtenberg: 'lichtenberg',
       peinture: 'laser'
     };
     const builderMap = {
