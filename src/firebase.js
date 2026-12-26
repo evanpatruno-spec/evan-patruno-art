@@ -33,7 +33,6 @@ if (isFirebaseConfigured) {
     // Évite la double initialisation
     const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
     db = getFirestore(app);
-    console.log("Firebase Firestore initialisé avec succès !");
   } catch (error) {
     console.error("Erreur lors de l'initialisation de Firebase :", error);
   }

@@ -91,6 +91,8 @@ export default function App() {
   const [showAllGallery, setShowAllGallery] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('accueil');
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   // Fetch live exchange rates (CAD -> USD, EUR) with fallback
   useEffect(() => {
@@ -162,7 +164,7 @@ export default function App() {
 
   // Admin Pricing Calculator & References States
   const [adminActiveTab, setAdminActiveTab] = useState('boutique'); // 'boutique', 'calculator', 'feed'
-  const [savedEstimates, setSavedEstimates] = useState(() => db ? [] : defaultMockEstimates);
+  const [savedEstimates, setSavedEstimates] = useState(defaultMockEstimates);
   const [calcForm, setCalcForm] = useState({
     title: '',
     category: 'board',
@@ -348,7 +350,9 @@ export default function App() {
       });
       setReviewsSummary(processed);
     }, (err) => {
-      console.error("Error subscribing to reviews summary:", err);
+      if (err?.code !== 'permission-denied') {
+        console.error("Error subscribing to reviews summary:", err);
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -422,17 +426,14 @@ export default function App() {
         toObserve.push(el);
       };
 
-      // Grilles avec effet cascade (Stagger)
+      // Grilles avec effet cascade (Stagger) — portfolio & hero restent toujours visibles immédiatement
       const staggerContainers = [
-        { parent: '.gallery-grid', child: '.art-card' },
         { parent: '.pigments-grid', child: '.pigment-card' },
         { parent: '.choices-grid', child: '.choice-card' },
         { parent: '.devis-history-grid', child: '.card-history' },
         { parent: '.instagram-grid', child: '.instagram-item' },
         { parent: '.care-guide-container', child: '.care-accordion-item' },
-        { parent: '.about-features', child: '.about-feat-item' },
-        { parent: '.hero-quick-stats', child: '.hero-stat-pill' },
-        { parent: '.hero-showcase-grid', child: '.hero-showcase-card' }
+        { parent: '.about-features', child: '.about-feat-item' }
       ];
 
       staggerContainers.forEach(({ parent, child }) => {
@@ -499,21 +500,45 @@ export default function App() {
       });
     };
 
-    const t1 = setTimeout(applyMotionAndTypography, 40);
-    const t2 = setTimeout(applyMotionAndTypography, 320);
+    const revealVisibleNow = () => {
+      document.querySelectorAll('.scroll-reveal:not(.visible), .ep-anim:not(.ep-in-view)').forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 1.05) {
+          el.classList.add('ep-in-view', 'visible');
+          if (revealObs) revealObs.unobserve(el);
+        }
+      });
+    };
+
+    const t1 = setTimeout(() => {
+      applyMotionAndTypography();
+      revealVisibleNow();
+    }, 40);
+    const t2 = setTimeout(() => {
+      applyMotionAndTypography();
+      revealVisibleNow();
+    }, 320);
+    const t3 = setTimeout(revealVisibleNow, 450);
 
     const mutObs = new MutationObserver(() => {
       applyMotionAndTypography();
+      revealVisibleNow();
     });
     const rootEl = document.getElementById('root');
     if (rootEl) {
       mutObs.observe(rootEl, { childList: true, subtree: true });
     }
 
+    window.addEventListener('hashchange', revealVisibleNow);
+    window.addEventListener('scroll', revealVisibleNow, { passive: true });
+
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
       mutObs.disconnect();
+      window.removeEventListener('hashchange', revealVisibleNow);
+      window.removeEventListener('scroll', revealVisibleNow);
       if (revealObs) revealObs.disconnect();
     };
   }, [
@@ -647,6 +672,7 @@ export default function App() {
       bar.id = 'ep-reading-progress';
       document.body.prepend(bar);
     }
+    const sectionIds = ['accueil', 'portfolio', 'devis', 'historique', 'atelier', 'contact'];
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolled((prev) => (prev ? y > 35 : y > 80));
@@ -654,6 +680,18 @@ export default function App() {
         const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
         const pct = height > 0 ? Math.min(100, Math.max(0, (y / height) * 100)) : 0;
         bar.style.width = `${pct}%`;
+      }
+      if (window.innerHeight + y >= document.documentElement.scrollHeight - 80) {
+        setActiveSection('contact');
+      } else {
+        let current = 'accueil';
+        for (const id of sectionIds) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= 160) {
+            current = id;
+          }
+        }
+        setActiveSection(current);
       }
     };
     handleScroll();
@@ -677,7 +715,9 @@ export default function App() {
       const filtered = allReviews.filter(r => r.creationId === selectedItemDetails.id);
       setCurrentReviews(filtered);
     }, (err) => {
-      console.error("Err reading reviews:", err);
+      if (err?.code !== 'permission-denied') {
+        console.error("Err reading reviews:", err);
+      }
     });
 
     return () => unsubscribe();
@@ -733,20 +773,26 @@ export default function App() {
         setCreations([...portfolioItems, ...customFetched]);
       }
     }, (error) => {
-      console.error("Erreur lors de la récupération Firestore :", error);
+      if (error?.code !== 'permission-denied') {
+        console.error("Erreur lors de la récupération Firestore :", error);
+      }
       setCreations(portfolioItems);
     });
 
-    // Fetch saved estimates publicly on mount
+    // Fetch saved estimates publicly on mount (preserve mock references if empty/restricted)
     const unsubEstimates = onSnapshot(collection(db, 'saved_estimates'), (snap) => {
       const ests = snap.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
         date: doc.data().createdAt?.toDate() || new Date()
       }));
-      setSavedEstimates(ests.sort((a, b) => b.date - a.date));
+      if (ests.length > 0) {
+        setSavedEstimates(ests.sort((a, b) => b.date - a.date));
+      }
     }, (err) => {
-      console.error("Err feed estimates:", err);
+      if (err?.code !== 'permission-denied') {
+        console.error("Err feed estimates:", err);
+      }
     });
 
     return () => {
@@ -935,24 +981,29 @@ export default function App() {
     });
   };
 
-  const handleDeleteCreation = async (id) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette création ?")) return;
-    
-    // Update local state immediately so it's responsive and works in mock/offline mode
-    setCreations(prev => prev.filter(item => item.id !== id));
+  const handleDeleteCreation = (id) => {
+    setConfirmDialog({
+      title: "Supprimer cette création ?",
+      message: "Cette action retirera définitivement cette œuvre du catalogue.",
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        // Update local state immediately so it's responsive and works in mock/offline mode
+        setCreations(prev => prev.filter(item => item.id !== id));
 
-    if (!db) {
-      showToast("Œuvre supprimée localement.");
-      return;
-    }
-    try {
-      // Cast the ID to a string to prevent Firestore type errors (e.g. for numeric fallback IDs)
-      await deleteDoc(doc(db, 'creations', String(id)));
-      showToast("Œuvre supprimée avec succès !");
-    } catch (error) {
-      console.error("Erreur lors de la suppression :", error);
-      showToast("Erreur lors de la suppression dans la base de données.", "error");
-    }
+        if (!db) {
+          showToast("Œuvre supprimée localement.");
+          return;
+        }
+        try {
+          // Cast the ID to a string to prevent Firestore type errors (e.g. for numeric fallback IDs)
+          await deleteDoc(doc(db, 'creations', String(id)));
+          showToast("Œuvre supprimée avec succès !");
+        } catch (error) {
+          console.error("Erreur lors de la suppression :", error);
+          showToast("Erreur lors de la suppression dans la base de données.", "error");
+        }
+      }
+    });
   };
 
   const visibleCreations = isAdminLoggedIn
@@ -1308,23 +1359,28 @@ export default function App() {
     }));
   };
 
-  const handleDeleteEstimate = async (id) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette simulation ?")) return;
-    
-    setSavedEstimates(prev => prev.filter(item => item.id !== id));
-    
-    if (!db) {
-      showToast("Simulation supprimée localement.");
-      return;
-    }
-    
-    try {
-      await deleteDoc(doc(db, 'saved_estimates', String(id)));
-      showToast("Simulation supprimée avec succès !");
-    } catch (error) {
-      console.error("Erreur lors de la suppression de l'estimation :", error);
-      showToast("Erreur de suppression dans Firestore.", "error");
-    }
+  const handleDeleteEstimate = (id) => {
+    setConfirmDialog({
+      title: "Supprimer cette simulation ?",
+      message: "Cette estimation sera retirée de l'historique des tarifs.",
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setSavedEstimates(prev => prev.filter(item => item.id !== id));
+
+        if (!db) {
+          showToast("Simulation supprimée localement.");
+          return;
+        }
+
+        try {
+          await deleteDoc(doc(db, 'saved_estimates', String(id)));
+          showToast("Simulation supprimée avec succès !");
+        } catch (error) {
+          console.error("Erreur lors de la suppression de l'estimation :", error);
+          showToast("Erreur de suppression dans Firestore.", "error");
+        }
+      }
+    });
   };
 
   const handleBuilderSubmit = async (e) => {
@@ -1971,13 +2027,28 @@ export default function App() {
 
         {/* Desktop & Mobile links */}
         <ul className={`nav-links ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-          <li><a href="#accueil" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Accueil</a></li>
-          <li><a href="#portfolio" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Portfolio</a></li>
-          <li><a href="#devis" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Projet sur Mesure</a></li>
-          <li><a href="#historique" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Historique</a></li>
-          <li><a href="#atelier" className="nav-link" onClick={() => setMobileMenuOpen(false)}>L'Atelier</a></li>
-          <li><a href="#contact" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Contact</a></li>
+          <li><a href="#accueil" className={`nav-link ${activeSection === 'accueil' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Accueil</a></li>
+          <li><a href="#portfolio" className={`nav-link ${activeSection === 'portfolio' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Portfolio</a></li>
+          <li><a href="#devis" className={`nav-link ${activeSection === 'devis' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Projet sur Mesure</a></li>
+          <li><a href="#historique" className={`nav-link ${activeSection === 'historique' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Historique</a></li>
+          <li><a href="#atelier" className={`nav-link ${activeSection === 'atelier' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>L'Atelier</a></li>
+          <li><a href="#contact" className={`nav-link ${activeSection === 'contact' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Contact</a></li>
           {isAdminLoggedIn && <li><a href="#admin-dashboard" className="nav-link" style={{ color: 'var(--accent-epoxy)' }} onClick={() => setMobileMenuOpen(false)}>Tableau de bord</a></li>}
+          <li className="mobile-nav-extras">
+            <select
+              id="mobile-currency-select"
+              name="mobileCurrency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="currency-select"
+              aria-label="Sélectionner la devise"
+            >
+              <option value="CAD">CAD ($)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+            <a href="#devis" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>Créer un Devis</a>
+          </li>
         </ul>
 
         <div className="nav-actions">
@@ -2005,13 +2076,16 @@ export default function App() {
             onClick={() => setIsCartOpen(true)}
             className="btn-cart-nav"
             id="nav-cart-btn"
+            aria-label={`Ouvrir le panier (${cart.reduce((sum, i) => sum + i.quantity, 0)} articles)`}
           >
             <span>🛒</span>
-            <span>Panier ({cart.reduce((sum, i) => sum + i.quantity, 0)})</span>
+            <span><span className="cart-label-text">Panier </span>({cart.reduce((sum, i) => sum + i.quantity, 0)})</span>
           </button>
           <a href="#devis" className="btn-cta-nav" id="nav-cta-btn">Créer un Devis</a>
           <div className="currency-dropdown-container">
             <select 
+              id="desktop-currency-select"
+              name="currency"
               value={currency} 
               onChange={(e) => setCurrency(e.target.value)}
               className="currency-select"
@@ -2045,7 +2119,7 @@ export default function App() {
             <div className="hero-content-col">
               <div className="badge">
                 <span className="badge-dot"></span>
-                <span>Créations uniques faites à la main au Québec</span>
+                <span>Atelier d'art • Fait main au Québec</span>
               </div>
               
               <h1 className="hero-title">
@@ -2053,86 +2127,94 @@ export default function App() {
               </h1>
               
               <p className="hero-description">
-                Ébénisterie d'art, sculptures lumineuses murales (Collection Orbéus), bijoux en bois de rose &amp; résine époxy, gravure laser grand format (4'x4'), toiles Fluid Art, bracelets Kumihimo, impression 3D (Bambu P1S) &amp; imagerie drone (DJI). Façonner la matière et la technologie sous toutes leurs formes pour donner vie à vos projets personnalisés.
+                Mobilier en bois noble &amp; résine époxy, sculptures lumineuses Orbéus, bijoux uniques, laser 4'×4' et impression 3D — façonnés sur mesure au Québec.
               </p>
               
               <div className="hero-ctas">
                 <a href="#portfolio" className="btn-primary">Découvrir le Portfolio</a>
-                <a href="#devis" className="btn-secondary">Concevoir ma Pièce</a>
-              </div>
-
-              <div className="hero-quick-stats">
-                <div className="hero-stat-pill">
-                  <strong>{visibleCreations.length} Créations</strong>
-                  <span>Pièces signées 1/1</span>
-                </div>
-                <div className="hero-stat-pill">
-                  <strong>Bois Nobles</strong>
-                  <span>Bois de rose, frêne &amp; noyer</span>
-                </div>
-                <div className="hero-stat-pill">
-                  <strong>Atelier Complet</strong>
-                  <span>Époxy, Laser 4'×4' &amp; 3D</span>
-                </div>
+                <a href="#devis" className="btn-secondary">Projet sur Mesure</a>
               </div>
             </div>
 
-            <div className="hero-showcase-grid">
-              {[
-                {
-                  cat: 'lumiere',
-                  badge: '✨ Collection Orbéus',
-                  title: 'Sculptures Lumineuses',
-                  sub: 'Grands Formats 60–70 cm & Mini LED',
-                  img: '/assets/lumieres/gf-saturne-01-salon.webp',
-                  featured: true
-                },
-                {
-                  cat: 'table',
-                  badge: '🪵 Mobilier & Époxy',
-                  title: 'Tables Rivières',
-                  sub: 'Frêne massif & pigments nacrés',
-                  img: '/assets/table-ronde-turquoise.webp'
-                },
-                {
-                  cat: 'jewelry',
-                  badge: '💎 14 Pendentifs Uniques',
-                  title: 'Bijoux Bois de Rose',
-                  sub: 'Bois précieux & résine polie',
-                  img: '/assets/bijoux/1792105593282.webp'
-                },
-                {
-                  cat: 'laser',
-                  badge: '🎨 Art & Laser 4\'×4\'',
-                  title: 'Toiles & Gravures',
-                  sub: 'Fluid Art & découpe précision',
-                  img: '/assets/pouring-exoplanete.webp'
-                },
-                {
-                  cat: 'lichtenberg',
-                  badge: '⚡ Haute Tension',
-                  title: 'Fractales 10 000V',
-                  sub: 'Gravure électrique sur bois',
-                  img: '/assets/lichtenberg-real.webp'
-                }
-              ].map((card) => (
-                <a
-                  key={card.cat}
-                  href="#portfolio"
-                  className="hero-showcase-card"
-                  style={card.featured ? { gridColumn: '1 / -1', aspectRatio: '16 / 7' } : undefined}
-                  onClick={() => setGalleryFilter(card.cat)}
-                >
-                  <img src={card.img} alt={card.title} className="hero-showcase-img" width="400" height="300" decoding="async" />
-                  <div className="hero-showcase-overlay">
-                    <span className="hero-showcase-badge">{card.badge}</span>
-                    <div className="hero-showcase-text">
-                      <strong>{card.title}</strong>
-                      <span>{card.sub}</span>
-                    </div>
+            <div className="hero-showcase-wrapper">
+              <a
+                href="#portfolio"
+                className="hero-showcase-card hero-showcase-featured"
+                onClick={() => setGalleryFilter('lumiere')}
+              >
+                <img src="/assets/lumieres/gf-saturne-01-salon.webp" alt="Sculptures Lumineuses" className="hero-showcase-img" width="600" height="320" decoding="async" />
+                <div className="hero-showcase-overlay">
+                  <span className="hero-showcase-badge">✨ Collection Orbéus</span>
+                  <div className="hero-showcase-text">
+                    <strong>Sculptures Lumineuses</strong>
+                    <span>Grands Formats 60–70 cm &amp; Mini LED</span>
                   </div>
-                </a>
-              ))}
+                </div>
+              </a>
+
+              <div className="hero-showcase-subgrid">
+                {[
+                  {
+                    cat: 'table',
+                    badge: '🪵 Mobilier & Époxy',
+                    title: 'Tables Rivières',
+                    sub: 'Frêne massif & pigments nacrés',
+                    img: '/assets/table-ronde-turquoise.webp'
+                  },
+                  {
+                    cat: 'jewelry',
+                    badge: '💎 14 Pendentifs',
+                    title: 'Bijoux Bois de Rose',
+                    sub: 'Bois précieux & résine polie',
+                    img: '/assets/bijoux/1792105593282.webp'
+                  },
+                  {
+                    cat: 'laser',
+                    badge: '🎨 Art & Laser 4\'×4\'',
+                    title: 'Toiles & Gravures',
+                    sub: 'Fluid Art & découpe précision',
+                    img: '/assets/pouring-exoplanete.webp'
+                  },
+                  {
+                    cat: 'lichtenberg',
+                    badge: '⚡ Haute Tension',
+                    title: 'Fractales 10 000V',
+                    sub: 'Gravure électrique sur bois',
+                    img: '/assets/lichtenberg-real.webp'
+                  }
+                ].map((card) => (
+                  <a
+                    key={card.cat}
+                    href="#portfolio"
+                    className="hero-showcase-card"
+                    onClick={() => setGalleryFilter(card.cat)}
+                  >
+                    <img src={card.img} alt={card.title} className="hero-showcase-img" width="400" height="300" decoding="async" />
+                    <div className="hero-showcase-overlay">
+                      <span className="hero-showcase-badge">{card.badge}</span>
+                      <div className="hero-showcase-text">
+                        <strong>{card.title}</strong>
+                        <span>{card.sub}</span>
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="hero-quick-stats">
+              <div className="hero-stat-pill">
+                <strong>{visibleCreations.length} Créations</strong>
+                <span>Pièces signées 1/1</span>
+              </div>
+              <div className="hero-stat-pill">
+                <strong>Bois Nobles</strong>
+                <span>Bois de rose, frêne &amp; noyer</span>
+              </div>
+              <div className="hero-stat-pill">
+                <strong>Atelier Complet</strong>
+                <span>Époxy, Laser 4'×4' &amp; 3D</span>
+              </div>
             </div>
           </div>
         </section>
@@ -2208,21 +2290,8 @@ export default function App() {
           </div>
 
           {(galleryFilter === 'lumiere' || galleryFilter === 'all') && (
-            <div
-              className="glass"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '16px',
-                padding: '16px 22px',
-                borderRadius: '16px',
-                marginBottom: '20px',
-                border: '1px solid rgba(230, 185, 67, 0.3)',
-              }}
-            >
-              <span style={{ fontSize: '0.94rem', color: 'var(--text-main)' }}>
+            <div className="glass orbeus-cta-banner">
+              <span style={{ fontSize: '0.94rem', color: 'var(--text-primary)' }}>
                 Envie de tester les <strong>45 inserts</strong> dans le simulateur LED en direct ou comparer l’échelle Mini vs Grand Format ?
               </span>
               <a
@@ -2230,7 +2299,7 @@ export default function App() {
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary"
-                style={{ padding: '10px 20px', fontSize: '0.88rem', whiteSpace: 'nowrap' }}
+                style={{ padding: '10px 20px', fontSize: '0.88rem' }}
               >
                 Ouvrir le Configurateur Orbéus →
               </a>
@@ -2242,6 +2311,8 @@ export default function App() {
             <div className="gallery-search-box">
               <Search size={16} className="gallery-search-icon" />
               <input
+                id="gallery-search"
+                name="gallerySearch"
                 type="text"
                 className="gallery-search-input"
                 placeholder="Rechercher une œuvre (bois de rose, émeraude, frêne, ambre...)"
@@ -2298,7 +2369,7 @@ export default function App() {
                   onClick={() => handleOpenItemDetails({ ...item, catalogNumber })}
                 >
                   <div className="art-image-wrapper">
-                    <span className={`art-badge ${item.category}`}>{item.categoryName}</span>
+                    <span className={`art-badge ${item.category}`}>{item.category === 'lumiere' ? 'Orbéus' : item.categoryName}</span>
                     <span className="museum-catalog-pill">PIÈCE #{catalogNumber}</span>
                     {blacklightMode && (
                       <span className="uv-glow-tag">✨ Éclat UV &amp; Rétroéclairage LED</span>
@@ -2325,14 +2396,14 @@ export default function App() {
                     
                     {(item.wood || item.dimensions || item.mediums) && (
                       <div className="art-specs museum-plaque-specs">
-                        {item.wood && <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span>🪵</span> <span><strong>Bois :</strong> {item.wood}</span></div>}
+                        {item.wood && <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span>{item.category === 'lumiere' ? '💡' : '🪵'}</span> <span><strong>{item.category === 'lumiere' ? 'Matériaux :' : 'Bois :'}</strong> {item.wood}</span></div>}
                         {item.dimensions && <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span>📏</span> <span><strong>Dimensions :</strong> {item.dimensions}</span></div>}
-                        {item.mediums && <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span>✨</span> <span><strong>Matériaux :</strong> {item.mediums}</span></div>}
+                        {item.mediums && <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span>✨</span> <span><strong>{item.category === 'lumiere' ? 'Finition & LED :' : 'Matériaux :'}</strong> {item.mediums}</span></div>}
                       </div>
                     )}
 
                     <div className="art-footer" style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'stretch', width: '100%' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', flexWrap: 'wrap', gap: '6px 12px' }}>
                         <span className="art-status">
                           <span className={`status-dot ${item.status}`}></span>
                           {item.statusText}
@@ -2412,7 +2483,7 @@ export default function App() {
             </p>
           </div>
 
-          <div className="pigments-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginTop: '20px' }}>
+          <div className="pigments-grid">
             {craftCapabilities.map((item, idx) => (
               <div key={idx} className="pigment-card glass" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '25px', textAlign: 'left', alignItems: 'flex-start' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', width: '60px', height: '60px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', marginBottom: '20px' }}>
@@ -2479,6 +2550,8 @@ export default function App() {
           <div className="faq-search-wrapper">
             <span className="faq-search-icon">🔍</span>
             <input 
+              id="faq-search"
+              name="faqSearch"
               type="text" 
               className="faq-search-input"
               placeholder="Rechercher une question ou un mot-clé (ex: laser, résine, délai)..."
@@ -2658,7 +2731,7 @@ export default function App() {
                       {/* For Wood & Resin projects (Tables, Boards, Jewelry, Lichtenberg, Laser) */}
                       {['Table rivière', 'Planche de présentation', 'Bijou en bois/époxy', 'Fractale de Lichtenberg', 'Découpe & Gravure laser'].includes(projectData.type) && (
                         <>
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="wood-select">1. Essence de bois privilégiée (Nuancier Tactile)</label>
                             <div className="material-swatches-grid">
                               {[
@@ -2700,7 +2773,7 @@ export default function App() {
                             </select>
                           </div>
 
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2', marginTop: '12px' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1', marginTop: '12px' }}>
                             <label htmlFor="epoxy-select">2. Pigments de Résine Époxy &amp; Finition</label>
                             <div className="material-swatches-grid epoxy-swatches-grid">
                               {[
@@ -2755,7 +2828,7 @@ export default function App() {
                       {/* For 3D Printing projects */}
                       {projectData.type === 'Impression 3D' && (
                         <>
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="filament-select">Matériau / Filament d'Impression</label>
                             <select 
                               id="filament-select"
@@ -2771,7 +2844,7 @@ export default function App() {
                             </select>
                           </div>
 
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="printcolor-select">Style de couleur &amp; Finition</label>
                             <select 
                               id="printcolor-select" 
@@ -2792,7 +2865,7 @@ export default function App() {
                       {/* For Kumihimo bracelets */}
                       {projectData.type === 'Bracelet Kumihimo' && (
                         <>
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="cord-select">Type de fil / Cordon</label>
                             <select 
                               id="cord-select"
@@ -2807,7 +2880,7 @@ export default function App() {
                             </select>
                           </div>
 
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="kumihimo-colors">Préférences de couleurs (ex: Bleu, Blanc, Or)</label>
                             <input 
                               type="text" 
@@ -2824,7 +2897,7 @@ export default function App() {
                       {/* For Drone photography/videography */}
                       {projectData.type === 'Photo/Vidéo Drone' && (
                         <>
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="drone-service">Type de service requis</label>
                             <select 
                               id="drone-service"
@@ -2840,7 +2913,7 @@ export default function App() {
                             </select>
                           </div>
 
-                          <div className="builder-form-group" style={{ gridColumn: 'span 2' }}>
+                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="drone-format">Format &amp; Résolution de livraison</label>
                             <select 
                               id="drone-format"
@@ -2859,7 +2932,7 @@ export default function App() {
 
                       {/* Table legs configurator (Only for tables) */}
                       {projectData.type === 'Table rivière' && (
-                        <div className="builder-form-group" style={{ gridColumn: 'span 2', marginTop: '20px' }}>
+                        <div className="builder-form-group" style={{ gridColumn: '1 / -1', marginTop: '20px' }}>
                           <label>Style de piétement (Pattes de table)</label>
                           <div className="legs-grid">
                             {[
@@ -2891,7 +2964,7 @@ export default function App() {
                       {['Table rivière', 'Planche de présentation'].includes(projectData.type) ? (
                         <div className="builder-form-group">
                           <label>Dimensions souhaitées (pouces)</label>
-                          <div className="presets-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '15px' }}>
+                          <div className="presets-grid">
                             {projectData.type === 'Planche de présentation' ? [
                               { id: 'small', title: 'Petite planche', desc: '10" x 14" x 0.75" (Apéro/Service)', dimensions: '14" x 10" x 0.75"' },
                               { id: 'medium', title: 'Moyenne planche', desc: '12" x 18" x 1.0" (Standard)', dimensions: '18" x 12" x 1.0"' },
@@ -2942,7 +3015,7 @@ export default function App() {
                           </div>
 
                           {projectData.presetSize === 'custom' && (
-                            <div className="custom-dimensions-inputs" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '15px' }}>
+                            <div className="custom-dimensions-inputs">
                               <div className="builder-form-group">
                                 <label style={{ fontSize: '0.8rem' }}>Longueur (L - pouces)</label>
                                 <input 
@@ -3278,16 +3351,18 @@ export default function App() {
           <div className="devis-history-wrapper animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto' }}>
               <div className="glass" style={{ padding: '30px', borderRadius: '24px', marginBottom: '30px' }}>
                 <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ flex: 1, minWidth: '250px', position: 'relative' }}>
+                  <div style={{ flex: '1 1 220px', minWidth: 0, position: 'relative' }}>
                     <input 
+                      id="history-search"
+                      name="historySearch"
                       type="text" 
-                      placeholder="Rechercher une réalisation (ex: noyer, planche, Tremblay)..." 
+                      placeholder="Rechercher (noyer, planche, Tremblay)..." 
                       className="builder-input" 
-                      style={{ paddingLeft: '35px', margin: 0, fontSize: '0.9rem', height: '42px', width: '100%' }}
+                      style={{ paddingLeft: '40px', margin: 0, fontSize: '0.9rem', height: '42px', width: '100%' }}
                       value={devisHistorySearch}
                       onChange={(e) => setDevisHistorySearch(e.target.value)}
                     />
-                    <span style={{ position: 'absolute', left: '12px', top: '13px', color: 'var(--text-secondary)' }}>🔍</span>
+                    <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)', pointerEvents: 'none' }}>🔍</span>
                   </div>
                   
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -3339,7 +3414,7 @@ export default function App() {
                 }
 
                 return (
-                  <div className="devis-history-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '20px' }}>
+                  <div className="devis-history-grid">
                     {filtered.map((est) => (
                       <div key={est.id} className="glass card-history" style={{ 
                         padding: '24px', 
@@ -3357,10 +3432,10 @@ export default function App() {
                               fontSize: '0.75rem', 
                               padding: '4px 10px', 
                               borderRadius: '20px', 
-                              background: 'rgba(176, 84, 156, 0.15)',
-                              color: 'var(--accent-epoxy-glow)',
+                              background: 'rgba(176, 84, 156, 0.22)',
+                              color: '#f3e5ab',
                               fontWeight: '600',
-                              border: '1px solid rgba(176, 84, 156, 0.25)'
+                              border: '1px solid rgba(212, 175, 55, 0.35)'
                             }}>
                               {est.category === 'board' && '🍳 Planche de service'}
                               {est.category === 'table' && '🪵 Table rivière'}
@@ -3545,14 +3620,15 @@ export default function App() {
           </div>
 
           <div className="glass order-tracker-container" style={{ maxWidth: '800px', margin: '0 auto', padding: '30px' }}>
-            <form onSubmit={handleTrackOrder} style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginBottom: '20px' }}>
+            <form onSubmit={handleTrackOrder} className="order-tracker-form">
               <input 
+                id="order-tracking-input"
+                name="orderTrackingId"
                 type="text" 
-                className="faq-search-input"
-                placeholder="Entrez votre numéro de commande (ex: jx8f2Nf...)"
+                className="order-tracker-input"
+                placeholder="N° de commande (ex: jx8f2Nf...)"
                 value={trackingOrderId}
                 onChange={(e) => setTrackingOrderId(e.target.value)}
-                style={{ maxWidth: '450px', margin: 0 }}
               />
               <button type="submit" className="btn-primary" style={{ padding: '12px 24px', whiteSpace: 'nowrap' }}>
                 Rechercher
@@ -3730,6 +3806,8 @@ export default function App() {
                   <div className="loi25-consent-box" style={{ marginBottom: '14px' }}>
                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.82rem', color: 'var(--text-secondary)', cursor: 'pointer', lineHeight: '1.45' }}>
                       <input
+                        id="contact-consent-loi25"
+                        name="contactConsentLoi25"
                         type="checkbox"
                         required
                         checked={contactConsentLoi25}
@@ -4765,9 +4843,9 @@ export default function App() {
           <div className="footer-bottom">
             <div>
               <p>© {new Date().getFullYear()} Evan Patruno Art. Tous droits réservés.</p>
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginTop: '8px' }}>
                 <span onClick={() => setPrivacyModalOpen(true)} className="footer-admin-link">Politique de confidentialité (Loi 25)</span>
-                <span style={{ color: 'var(--text-muted)' }}>•</span>
+                <span className="footer-sep" style={{ color: 'var(--text-muted)', lineHeight: 1 }}>•</span>
                 <span onClick={() => setIsAdminVisible(true)} className="footer-admin-link">Gérer le catalogue (Admin)</span>
               </div>
             </div>
@@ -4884,10 +4962,12 @@ export default function App() {
                 </div>
               )}
               
-              <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+              <div className="form-row">
                 <div className="stripe-form-group">
-                  <label>Nom complet *</label>
+                  <label htmlFor="checkout-name">Nom complet *</label>
                   <input 
+                    id="checkout-name"
+                    name="checkoutName"
                     type="text" 
                     className="builder-input" 
                     required 
@@ -4896,8 +4976,10 @@ export default function App() {
                   />
                 </div>
                 <div className="stripe-form-group">
-                  <label>Courriel de confirmation *</label>
+                  <label htmlFor="checkout-email">Courriel de confirmation *</label>
                   <input 
+                    id="checkout-email"
+                    name="checkoutEmail"
                     type="email" 
                     className="builder-input" 
                     required 
@@ -4909,8 +4991,10 @@ export default function App() {
               </div>
 
               <div className="stripe-form-group">
-                <label>Adresse de livraison *</label>
+                <label htmlFor="checkout-address">Adresse de livraison *</label>
                 <input 
+                  id="checkout-address"
+                  name="checkoutAddress"
                   type="text" 
                   className="builder-input" 
                   required 
@@ -4920,10 +5004,12 @@ export default function App() {
                 />
               </div>
 
-              <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+              <div className="form-row">
                 <div className="stripe-form-group">
-                  <label>Ville *</label>
+                  <label htmlFor="checkout-city">Ville *</label>
                   <input 
+                    id="checkout-city"
+                    name="checkoutCity"
                     type="text" 
                     className="builder-input" 
                     required 
@@ -4932,8 +5018,10 @@ export default function App() {
                   />
                 </div>
                 <div className="stripe-form-group">
-                  <label>Code Postal *</label>
+                  <label htmlFor="checkout-zip">Code Postal *</label>
                   <input 
+                    id="checkout-zip"
+                    name="checkoutZip"
                     type="text" 
                     className="builder-input" 
                     required 
@@ -4945,7 +5033,7 @@ export default function App() {
 
               <div className="stripe-form-group" style={{ marginTop: '8px' }}>
                 <label>Mode de règlement sécurisé (Conforme PCI-DSS) *</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '4px' }}>
+                <div className="payment-methods-grid">
                   <button
                     type="button"
                     onClick={() => setCheckoutForm(prev => ({ ...prev, paymentMethod: 'interac' }))}
@@ -5141,7 +5229,7 @@ export default function App() {
                   <div className="product-clean-specs">
                     {selectedItemDetails.wood && (
                       <div className="product-spec-row">
-                        <span className="product-spec-label">🪵 Essence</span>
+                        <span className="product-spec-label">{selectedItemDetails.category === 'lumiere' ? '💡 Matériaux & LED' : '🪵 Essence'}</span>
                         <strong className="product-spec-val">{selectedItemDetails.wood}</strong>
                       </div>
                     )}
@@ -5166,14 +5254,20 @@ export default function App() {
                       className="care-guide-toggle"
                       onClick={() => setCareGuideOpen(!careGuideOpen)}
                     >
-                      <span>🛡️ Conseils d'entretien (Bois noble &amp; Résine Époxy)</span>
+                      <span>
+                        {selectedItemDetails.category === 'lumiere'
+                          ? "🛡️ Conseils d'entretien (Sculpture PLA minéral & LED 12 V)"
+                          : "🛡️ Conseils d'entretien (Bois noble & Résine Époxy)"}
+                      </span>
                       <span>{careGuideOpen ? '▲' : '▼'}</span>
                     </button>
                     {careGuideOpen && (
                       <div className="care-guide-body">
-                        {selectedItemDetails.category === 'jewelry'
-                          ? "Nettoyez délicatement avec un chiffon microfibre doux légèrement humide. Évitez l'immersion prolongée dans l'eau, les parfums directs ou les solvants pour préserver l'éclat miroir de l'époxy et la richesse du bois de rose."
-                          : "Essuyez avec un chiffon microfibre doux et un savon neutre. Utilisez toujours des sous-plats pour les récipients très chauds et évitez les produits abrasifs."}
+                        {selectedItemDetails.category === 'lumiere'
+                          ? "Dépoussiérez avec un chiffon microfibre sec et doux. Évitez l'exposition à une chaleur dépassant 50 °C ainsi que l'humidité directe. Alimentation LED 12 V / 5 V cUL/CSA incluse."
+                          : selectedItemDetails.category === 'jewelry'
+                            ? "Nettoyez délicatement avec un chiffon microfibre doux légèrement humide. Évitez l'immersion prolongée dans l'eau, les parfums directs ou les solvants pour préserver l'éclat miroir de l'époxy et la richesse du bois de rose."
+                            : "Essuyez avec un chiffon microfibre doux et un savon neutre. Utilisez toujours des sous-plats pour les récipients très chauds et évitez les produits abrasifs."}
                       </div>
                     )}
                   </div>
@@ -5321,6 +5415,8 @@ export default function App() {
                 </div>
 
                 <input 
+                  id="review-name"
+                  name="reviewName"
                   type="text"
                   className="builder-input"
                   placeholder="Votre prénom..."
@@ -5331,6 +5427,8 @@ export default function App() {
                 />
 
                 <input
+                  id="review-comment"
+                  name="reviewComment"
                   type="text"
                   className="builder-input"
                   placeholder="Écrire un avis sur cette création..."
@@ -5403,7 +5501,7 @@ export default function App() {
                   priceCurrency: 'CAD',
                   price: parseInt(String(piece.price).replace(/[^\d]/g, ''), 10) || 40,
                   availability:
-                    piece.status === 'Disponible'
+                    piece.status === 'available'
                       ? 'https://schema.org/InStock'
                       : 'https://schema.org/SoldOut'
                 }
@@ -5492,9 +5590,9 @@ export default function App() {
                 </div>
               ) : (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-                    <span>🚚 Livraison offerte dès {formatPriceNum(FREE_SHIPPING_THRESHOLD_CAD)}</span>
-                    <strong style={{ color: '#f3e5ab' }}>
+                  <div className="cart-shipping-row">
+                    <span>🚚 Livraison offerte dès <strong style={{ whiteSpace: 'nowrap' }}>{formatPriceNum(FREE_SHIPPING_THRESHOLD_CAD)}</strong></span>
+                    <strong style={{ color: '#f3e5ab', whiteSpace: 'nowrap' }}>
                       Plus que {formatPriceNum(FREE_SHIPPING_THRESHOLD_CAD - getCartSubtotalCAD())}
                     </strong>
                   </div>
@@ -5540,6 +5638,8 @@ export default function App() {
                   </div>
                   <form onSubmit={handleEstimateShipping} className="shipping-input-group">
                     <input 
+                      id="cart-postal-code"
+                      name="postalCode"
                       type="text" 
                       className="builder-input" 
                       style={{ margin: 0, height: '36px', fontSize: '0.8rem' }}
@@ -5735,6 +5835,31 @@ export default function App() {
             <button type="button" onClick={() => setPrivacyModalOpen(true)} className="loi25-link-btn" style={{ fontSize: '0.68rem' }}>
               Politique de confidentialité (Loi 25)
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* CUSTOM CONFIRMATION MODAL */}
+      {confirmDialog && (
+        <div className="admin-login-overlay" style={{ zIndex: 13000 }} onClick={() => setConfirmDialog(null)}>
+          <div className="admin-login-card glass animate-fade-in" onClick={(e) => e.stopPropagation()}>
+            <h3 className="contact-info-title" style={{ marginBottom: '12px' }}>{confirmDialog.title}</h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '22px', lineHeight: '1.5' }}>
+              {confirmDialog.message}
+            </p>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button type="button" onClick={() => setConfirmDialog(null)} className="btn-secondary" style={{ flex: 1, padding: '10px 14px' }}>
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={confirmDialog.onConfirm}
+                className="btn-primary"
+                style={{ flex: 1, padding: '10px 14px', background: 'linear-gradient(135deg, #ef4444, #b91c1c)' }}
+              >
+                Supprimer
+              </button>
+            </div>
           </div>
         </div>
       )}
