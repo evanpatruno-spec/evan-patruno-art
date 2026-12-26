@@ -86,6 +86,13 @@ const Facebook = ({ size = 24, ...props }) => (
   </svg>
 );
 
+const HERO_SLIDES = [
+  { id: 30, cat: 'lumiere', badge: '✨ Collection Orbéus', title: 'Ondes Saturne Dynamique', sub: 'Sculpture lumineuse Ø 68 cm · LED 12 V', img: '/assets/lumieres/gf-saturne-01-salon.webp' },
+  { id: 1, cat: 'table', badge: '🪵 Mobilier & Époxy', title: 'Table Rivière Turquoise', sub: 'Frêne massif & résine nacrée polie', img: '/assets/table-ronde-turquoise.webp' },
+  { id: 6, cat: 'jewelry', badge: '💎 Bijoux Uniques', title: 'Émeraude Boréale', sub: 'Bois de rose précieux & époxy miroir', img: '/assets/bijoux/1792105593282.webp' },
+  { id: 8, cat: 'laser', badge: '🎨 Fluid Art Cosmique', title: 'Toile Exoplanète', sub: 'Acrylique fluide sur châssis 20"×20"', img: '/assets/pouring-exoplanete.webp' }
+];
+
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [currency, setCurrency] = useState('CAD');
@@ -233,7 +240,20 @@ export default function App() {
   // Premium Features States
   const [activeAccordion, setActiveAccordion] = useState(null);
   const [toast, setToast] = useState(null);
-  const [blacklightMode, setBlacklightMode] = useState(false);
+  const [themeMode, setThemeMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('evan_art_theme');
+      return ['atelier', 'galerie', 'uv'].includes(saved) ? saved : 'atelier';
+    } catch {
+      return 'atelier';
+    }
+  });
+  const blacklightMode = themeMode === 'uv';
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [orbeusLedMode, setOrbeusLedMode] = useState('ambre');
+  const [showScaleView, setShowScaleView] = useState(false);
+  const [touchStartX, setTouchStartX] = useState(null);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -242,11 +262,29 @@ export default function App() {
     }, 3800);
   };
 
-  // Sync Blacklight / UV Mode with document.body
+  // Sync Atelier / Galerie Claire / UV Blacklight mode with document.body
   useEffect(() => {
-    document.body.classList.toggle('blacklight-mode', blacklightMode);
-    return () => document.body.classList.remove('blacklight-mode');
-  }, [blacklightMode]);
+    document.body.classList.toggle('blacklight-mode', themeMode === 'uv');
+    document.body.classList.toggle('gallery-light-mode', themeMode === 'galerie');
+    try {
+      localStorage.setItem('evan_art_theme', themeMode);
+    } catch {
+      // ignore storage errors
+    }
+    return () => {
+      document.body.classList.remove('blacklight-mode');
+      document.body.classList.remove('gallery-light-mode');
+    };
+  }, [themeMode]);
+
+  // Hero Ken Burns Stories auto-advance
+  useEffect(() => {
+    if (heroPaused) return;
+    const timer = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [heroPaused]);
   
   // Checkout Modal State
   const [checkoutItem, setCheckoutItem] = useState(null);
@@ -1050,10 +1088,95 @@ export default function App() {
       return 0;
     });
 
-  const INITIAL_GALLERY_COUNT = 9;
+  const INITIAL_GALLERY_COUNT = 10;
   const displayedPortfolio = (showAllGallery || galleryFilter !== 'all' || gallerySearch.trim() || onlyAvailableFilter)
     ? filteredPortfolio
     : filteredPortfolio.slice(0, INITIAL_GALLERY_COUNT);
+
+  const isBentoAll = galleryFilter === 'all' && !gallerySearch.trim() && !onlyAvailableFilter;
+
+  const handleCapabilityClick = (type) => {
+    const filterMap = {
+      lumiere: 'lumiere',
+      'ébénisterie': 'table',
+      bijoux: 'jewelry',
+      peinture: 'laser'
+    };
+    const builderMap = {
+      laser: 'Découpe & Gravure laser',
+      impression3d: 'Impression 3D',
+      kumihimo: 'Bracelet Kumihimo',
+      drone: 'Photo/Vidéo Drone'
+    };
+    if (filterMap[type]) {
+      setGalleryFilter(filterMap[type]);
+      document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (builderMap[type]) {
+      setProjectData(prev => ({ ...prev, type: builderMap[type] }));
+      setBuilderStep(2);
+      setBuilderSubmitted(false);
+      document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth' });
+      showToast(`✨ Configurateur pré-rempli : ${builderMap[type]}`);
+    }
+  };
+
+  const getWoodSlabClass = (woodStr = '') => {
+    const w = woodStr.toLowerCase();
+    if (w.includes('noyer')) return 'slab-walnut';
+    if (w.includes('érable') || w.includes('erable')) return 'slab-maple';
+    if (w.includes('cèdre') || w.includes('cedre')) return 'slab-cedar';
+    if (w.includes('cerisier')) return 'slab-cherry';
+    if (w.includes('rose')) return 'slab-rosewood';
+    return 'slab-walnut';
+  };
+
+  const getEpoxyRiverPalette = (epoxyStr = '') => {
+    const e = epoxyStr.toLowerCase();
+    if (e.includes('pas d') || e.includes('sans résine')) return { none: true, c1: '#5c3824', c2: '#3f2416', glow: 'transparent' };
+    if (e.includes('abysse')) return { c1: '#38bdf8', c2: '#0c4a6e', glow: 'rgba(56, 189, 248, 0.5)' };
+    if (e.includes('océan') || e.includes('mer')) return { c1: '#22d3ee', c2: '#0369a1', glow: 'rgba(34, 211, 238, 0.55)' };
+    if (e.includes('turquoise')) return { c1: '#5eead4', c2: '#0f766e', glow: 'rgba(45, 212, 191, 0.55)' };
+    if (e.includes('émeraude') || e.includes('emeraude')) return { c1: '#34d399', c2: '#065f46', glow: 'rgba(52, 211, 153, 0.5)' };
+    if (e.includes('noir') || e.includes('onyx')) return { c1: '#64748b', c2: '#0f172a', glow: 'rgba(148, 163, 184, 0.35)' };
+    if (e.includes('doré') || e.includes('or') || e.includes('cuivr')) return { c1: '#fef08a', c2: '#b45309', glow: 'rgba(251, 191, 36, 0.55)' };
+    if (e.includes('lave') || e.includes('rouge') || e.includes('bronze')) return { c1: '#fb7185', c2: '#991b1b', glow: 'rgba(244, 63, 94, 0.5)' };
+    if (e.includes('améthyste') || e.includes('violet')) return { c1: '#e879f9', c2: '#6b21a8', glow: 'rgba(217, 70, 239, 0.55)' };
+    if (e.includes('transparent') || e.includes('verre') || e.includes('cristal')) return { c1: '#f1f5f9', c2: '#94a3b8', glow: 'rgba(226, 232, 240, 0.55)' };
+    return { c1: '#5eead4', c2: '#0e7490', glow: 'rgba(45, 212, 191, 0.5)' };
+  };
+
+  const getScaleMetric = (item) => {
+    const dim = String(item?.dimensions || '');
+    if (item?.category === 'lumiere') {
+      const matchCm = dim.match(/(\d+)\s*cm/i);
+      const cm = matchCm ? parseInt(matchCm[1], 10) : 68;
+      return { cm, label: `Ø ${cm} cm`, isMini: cm <= 30 };
+    }
+    const matchIn = dim.match(/(\d+)/);
+    const inches = matchIn ? parseInt(matchIn[1], 10) : 24;
+    const cm = Math.round(inches * 2.54);
+    return { inches, cm, label: `${inches}" (${cm} cm)` };
+  };
+
+  const handleCardTiltMove = (e) => {
+    if (typeof window === 'undefined' || !window.matchMedia('(hover: hover)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    e.currentTarget.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--rx', `${((0.5 - py) * 4.5).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty('--ry', `${((px - 0.5) * 4.5).toFixed(2)}deg`);
+  };
+
+  const handleCardTiltLeave = (e) => {
+    e.currentTarget.style.setProperty('--rx', '0deg');
+    e.currentTarget.style.setProperty('--ry', '0deg');
+    e.currentTarget.style.setProperty('--mx', '50%');
+    e.currentTarget.style.setProperty('--my', '50%');
+  };
 
   // Custom Builder Next/Prev handlers
   const handleNextStep = () => {
@@ -1073,6 +1196,8 @@ export default function App() {
     setActiveImageIdx(0);
     setCareGuideOpen(false);
     setCurrentReviews([]);
+    setOrbeusLedMode('ambre');
+    setShowScaleView(false);
     setSelectedItemDetails(item);
     try {
       const url = new URL(window.location.href);
@@ -1984,7 +2109,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-mood={galleryFilter}>
       {/* Soft Animated Background: Liquid Epoxy Nebula + Floating Gold Mica Specks (60 FPS GPU) */}
       <div className="ambient-atelier-bg" aria-hidden="true">
         <div className="ambient-aurora-layer">
@@ -2064,22 +2189,27 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
-              const next = !blacklightMode;
-              setBlacklightMode(next);
-              showToast(
-                next
-                  ? "🌙 Mode Lumière Noire (UV & Phosphorescent) activé"
-                  : "☀️ Éclairage d'atelier standard rétabli"
-              );
+              const order = ['atelier', 'galerie', 'uv'];
+              const next = order[(order.indexOf(themeMode) + 1) % order.length];
+              setThemeMode(next);
+              const messages = {
+                atelier: "✨ Ambiance Atelier Prune activée",
+                galerie: "☀️ Mode Galerie Claire (Ivoire & Or) activé",
+                uv: "🌙 Mode Lumière Noire (UV & Phosphorescent) activé"
+              };
+              showToast(messages[next]);
             }}
-            className={`btn-uv-badge ${blacklightMode ? 'active-uv' : ''}`}
-            title={blacklightMode ? "Passer en éclairage d'atelier (Soleil)" : "Activer le mode Lumière Noire UV (Lune)"}
-            aria-label="Basculer entre éclairage standard et mode UV"
+            className={`btn-uv-badge theme-mode-${themeMode} ${themeMode === 'uv' ? 'active-uv' : ''}`}
+            title="Changer l'ambiance : Atelier → Galerie Claire → UV Néon"
+            aria-label={`Ambiance actuelle : ${themeMode}. Cliquer pour changer.`}
             id="nav-blacklight-btn"
           >
-            <Sun size={15} className={`uv-icon-sun ${!blacklightMode ? 'active' : ''}`} />
-            <span className="uv-badge-divider">/</span>
-            <Moon size={15} className={`uv-icon-moon ${blacklightMode ? 'active' : ''}`} />
+            {themeMode === 'atelier' && <Sparkles size={14} className="theme-mode-icon" />}
+            {themeMode === 'galerie' && <Sun size={14} className="theme-mode-icon" />}
+            {themeMode === 'uv' && <Moon size={14} className="theme-mode-icon" />}
+            <span className="theme-mode-label">
+              {themeMode === 'atelier' ? 'Atelier' : themeMode === 'galerie' ? 'Clair' : 'UV'}
+            </span>
           </button>
           <button 
             onClick={() => setIsCartOpen(true)}
@@ -2152,20 +2282,70 @@ export default function App() {
             </div>
 
             <div className="hero-showcase-wrapper">
-              <a
-                href="#portfolio"
-                className="hero-showcase-card hero-showcase-featured"
-                onClick={() => setGalleryFilter('lumiere')}
-              >
-                <img src="/assets/lumieres/gf-saturne-01-salon.webp" alt="Sculptures Lumineuses" className="hero-showcase-img" width="600" height="320" decoding="async" />
-                <div className="hero-showcase-overlay">
-                  <span className="hero-showcase-badge">✨ Collection Orbéus</span>
-                  <div className="hero-showcase-text">
-                    <strong>Sculptures Lumineuses</strong>
-                    <span>Grands Formats 60–70 cm &amp; Mini LED</span>
-                  </div>
-                </div>
-              </a>
+              {(() => {
+                const currentSlide = HERO_SLIDES[heroSlideIdx] || HERO_SLIDES[0];
+                return (
+                  <a
+                    href="#portfolio"
+                    className={`hero-showcase-card hero-showcase-featured ${heroPaused ? 'is-paused' : ''}`}
+                    onClick={() => setGalleryFilter(currentSlide.cat)}
+                    onMouseEnter={() => setHeroPaused(true)}
+                    onMouseLeave={() => setHeroPaused(false)}
+                  >
+                    {HERO_SLIDES.map((slide, sIdx) => (
+                      <img
+                        key={slide.id}
+                        src={slide.img}
+                        alt={slide.title}
+                        className={`hero-showcase-img hero-kenburns-img ${sIdx === heroSlideIdx ? 'is-active' : ''}`}
+                        width="600"
+                        height="340"
+                        decoding="async"
+                      />
+                    ))}
+                    <div className="hero-showcase-overlay">
+                      <div className="hero-featured-top">
+                        <div className="hero-story-bars" aria-label="Sélectionner une œuvre vedette">
+                          {HERO_SLIDES.map((slide, sIdx) => (
+                            <button
+                              key={slide.id}
+                              type="button"
+                              className={`hero-story-bar ${sIdx < heroSlideIdx ? 'done' : ''} ${sIdx === heroSlideIdx ? 'active' : ''}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setHeroSlideIdx(sIdx);
+                              }}
+                              aria-label={`Voir ${slide.title}`}
+                            >
+                              <span key={`${sIdx}-${heroSlideIdx}`} className="hero-story-fill" />
+                            </button>
+                          ))}
+                        </div>
+                        <span className="hero-showcase-badge">{currentSlide.badge}</span>
+                      </div>
+                      <div className="hero-featured-bottom">
+                        <div className="hero-showcase-text">
+                          <strong>{currentSlide.title}</strong>
+                          <span>{currentSlide.sub}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className="hero-open-piece-btn"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const found = visibleCreations.find((p) => String(p.id) === String(currentSlide.id));
+                            if (found) handleOpenItemDetails(found);
+                          }}
+                        >
+                          Voir →
+                        </button>
+                      </div>
+                    </div>
+                  </a>
+                );
+              })()}
 
               <div className="hero-showcase-subgrid">
                 {[
@@ -2448,13 +2628,17 @@ export default function App() {
           <div className={`gallery-grid ${mobileGalleryView === 'grid' ? 'mobile-grid-2' : 'mobile-grid-1'}`} id="portfolio-grid">
             {displayedPortfolio.map((item, idx) => {
               const catalogNumber = String(idx + 1).padStart(2, '0');
+              const isBentoDesktop = isBentoAll && (idx === 0 || idx === 5);
+              const isBentoMobile = (isBentoAll && (idx === 0 || idx === 5)) || (!isBentoAll && filteredPortfolio.length % 2 === 1 && idx === 0);
               return (
                 <div 
                   key={item.id} 
-                  className="art-card glass" 
+                  className={`art-card glass ${isBentoDesktop ? 'bento-span-desktop' : ''} ${isBentoMobile ? 'bento-span-mobile' : ''}`}
                   id={`portfolio-item-${item.id}`}
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleOpenItemDetails({ ...item, catalogNumber })}
+                  onMouseMove={handleCardTiltMove}
+                  onMouseLeave={handleCardTiltLeave}
                 >
                   <div className="art-image-wrapper">
                     <span className={`art-badge ${item.category}`}>{item.category === 'lumiere' ? 'Orbéus' : item.categoryName}</span>
@@ -2570,8 +2754,8 @@ export default function App() {
                 onClick={() => setShowAllGallery(!showAllGallery)}
               >
                 {showAllGallery
-                  ? "Réduire l'affichage (Voir les 9 premières pièces)"
-                  : `Voir les ${filteredPortfolio.length - INITIAL_GALLERY_COUNT} autres créations (Afficher les ${filteredPortfolio.length} œuvres)`}
+                  ? "Réduire (10 premières œuvres)"
+                  : `Voir les ${filteredPortfolio.length - INITIAL_GALLERY_COUNT} autres œuvres (${filteredPortfolio.length})`}
               </button>
             </div>
           )}
@@ -2589,7 +2773,19 @@ export default function App() {
 
           <div className="pigments-grid">
             {craftCapabilities.map((item, idx) => (
-              <div key={idx} className="pigment-card glass capability-card">
+              <div
+                key={idx}
+                className="pigment-card glass capability-card"
+                role="button"
+                tabIndex={0}
+                onClick={() => handleCapabilityClick(item.type)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleCapabilityClick(item.type);
+                  }
+                }}
+              >
                 {item.image && (
                   <img
                     src={item.image}
@@ -2849,6 +3045,50 @@ export default function App() {
                       {/* For Wood & Resin projects (Tables, Boards, Jewelry, Lichtenberg, Laser) */}
                       {['Table rivière', 'Planche de présentation', 'Bijou en bois/époxy', 'Fractale de Lichtenberg', 'Découpe & Gravure laser'].includes(projectData.type) && (
                         <>
+                          {(() => {
+                            const slabClass = getWoodSlabClass(projectData.wood);
+                            const river = getEpoxyRiverPalette(projectData.epoxy);
+                            return (
+                              <div className="live-material-preview" style={{ gridColumn: '1 / -1' }}>
+                                <div className={`live-preview-slab-box ${slabClass}`}>
+                                  {!river.none && (
+                                    <svg
+                                      viewBox="0 0 300 92"
+                                      preserveAspectRatio="none"
+                                      className="live-epoxy-river-svg"
+                                      style={{ '--river-glow': river.glow }}
+                                      aria-hidden="true"
+                                    >
+                                      <defs>
+                                        <linearGradient id="epRiverGrad" x1="0" y1="0" x2="1" y2="1">
+                                          <stop offset="0%" stopColor={river.c1} />
+                                          <stop offset="52%" stopColor={river.c2} />
+                                          <stop offset="100%" stopColor={river.c1} />
+                                        </linearGradient>
+                                      </defs>
+                                      <path
+                                        d="M112,0 C138,24 98,50 124,74 C132,82 118,88 114,92 L188,92 C172,72 206,46 180,22 C170,12 182,4 186,0 Z"
+                                        fill="url(#epRiverGrad)"
+                                      />
+                                      <path
+                                        d="M132,0 C152,26 118,52 142,76 L154,76 C134,52 164,26 146,0 Z"
+                                        fill="rgba(255,255,255,0.24)"
+                                        className="live-river-shimmer"
+                                      />
+                                    </svg>
+                                  )}
+                                </div>
+                                <div className="live-preview-caption">
+                                  <span className="live-preview-tag">Aperçu en direct</span>
+                                  <strong>
+                                    {(projectData.wood || 'Noyer noir').split('(')[0].trim()} ×{' '}
+                                    {river.none ? 'Bois massif pur' : (projectData.epoxy || 'Turquoise Caraïbes').split('(')[0].trim()}
+                                  </strong>
+                                  {projectData.legs && <small>Piétement : {projectData.legs}</small>}
+                                </div>
+                              </div>
+                            );
+                          })()}
                           <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
                             <label htmlFor="wood-select">1. Essence de bois privilégiée (Nuancier Tactile)</label>
                             <div className="material-swatches-grid">
@@ -5264,10 +5504,10 @@ export default function App() {
             </div>
 
             <div className="product-details-grid">
-              {/* Left Column: Large High-Impact Product Photo */}
+              {/* Left Column: Large High-Impact Product Photo + Interactive Controls */}
               <div className="product-modal-media-col">
                 <div
-                  className="slider-container macro-zoom-wrapper"
+                  className={`slider-container macro-zoom-wrapper ${selectedItemDetails.category === 'lumiere' ? `orbeus-led-${orbeusLedMode}` : ''}`}
                   onMouseMove={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -5277,12 +5517,32 @@ export default function App() {
                     e.currentTarget.style.setProperty('--lens-left', `${e.clientX - rect.left}px`);
                     e.currentTarget.style.setProperty('--lens-top', `${e.clientY - rect.top}px`);
                   }}
+                  onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+                  onTouchEnd={(e) => {
+                    if (touchStartX === null) return;
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    setTouchStartX(null);
+                    if (Math.abs(dx) > 42) {
+                      if (selectedItemDetails.images && selectedItemDetails.images.length > 1) {
+                        setActiveImageIdx((prev) =>
+                          dx < 0
+                            ? (prev + 1) % selectedItemDetails.images.length
+                            : (prev - 1 + selectedItemDetails.images.length) % selectedItemDetails.images.length
+                        );
+                      } else {
+                        handleNavigateModalItem(dx < 0 ? 1 : -1);
+                      }
+                    }
+                  }}
                 >
                   <img 
                     src={selectedItemDetails.images ? selectedItemDetails.images[activeImageIdx] : selectedItemDetails.image} 
                     alt={selectedItemDetails.title} 
                     className="product-modal-main-img"
                   />
+                  {selectedItemDetails.category === 'lumiere' && (
+                    <div className="orbeus-halo-overlay" aria-hidden="true" />
+                  )}
                   <div
                     className="macro-magnifier-lens"
                     style={{
@@ -5290,6 +5550,18 @@ export default function App() {
                     }}
                     aria-hidden="true"
                   />
+
+                  {(selectedItemDetails.category === 'lumiere' || selectedItemDetails.category === 'table') && (
+                    <button
+                      type="button"
+                      className={`scale-toggle-btn ${showScaleView ? 'active' : ''}`}
+                      onClick={() => setShowScaleView(!showScaleView)}
+                      title="Visualiser les proportions réelles dans une pièce"
+                    >
+                      {showScaleView ? '📷 Photo' : '📐 Échelle'}
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     className="fullscreen-zoom-btn"
@@ -5298,6 +5570,58 @@ export default function App() {
                   >
                     🔍 Plein écran HD
                   </button>
+
+                  {showScaleView && (() => {
+                    const metric = getScaleMetric(selectedItemDetails);
+                    if (selectedItemDetails.category === 'lumiere') {
+                      const radius = Math.max(12, Math.min(34, Math.round((metric.cm / 70) * 33)));
+                      return (
+                        <div className="scale-visualizer-overlay">
+                          <svg viewBox="0 0 320 190" className="scale-svg">
+                            <rect x="0" y="0" width="320" height="190" fill="#140713" />
+                            <line x1="20" y1="158" x2="300" y2="158" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+                            {/* Sofa 210 cm */}
+                            <rect x="55" y="114" width="210" height="36" rx="8" fill="#2c1729" stroke="rgba(255,255,255,0.22)" />
+                            <rect x="65" y="102" width="190" height="16" rx="6" fill="#3a1f36" stroke="rgba(255,255,255,0.15)" />
+                            <rect x="47" y="120" width="14" height="30" rx="5" fill="#251223" stroke="rgba(255,255,255,0.18)" />
+                            <rect x="259" y="120" width="14" height="30" rx="5" fill="#251223" stroke="rgba(255,255,255,0.18)" />
+                            <text x="160" y="175" textAnchor="middle" fill="rgba(255,255,255,0.55)" fontSize="10">Sofa de référence : 210 cm</text>
+                            {/* Orbeus Halo & Disc */}
+                            <circle cx="160" cy="56" r={radius + 9} fill="rgba(212,175,55,0.22)" />
+                            <circle cx="160" cy="56" r={radius} fill="#e6dcc8" stroke="#d4af37" strokeWidth="2" />
+                            <circle cx="160" cy="56" r={Math.max(5, radius * 0.34)} fill="#1a0918" />
+                            {/* Dimension Callout */}
+                            <line x1={160 - radius} y1="16" x2={160 + radius} y2="16" stroke="#f3e5ab" strokeWidth="1.2" />
+                            <text x="160" y="11" textAnchor="middle" fill="#f3e5ab" fontSize="11" fontWeight="700">{metric.label}</text>
+                            {/* Comparison mini dot */}
+                            <circle cx="48" cy="56" r="10" fill="rgba(230,220,200,0.4)" stroke="rgba(255,255,255,0.35)" strokeDasharray="2 2" />
+                            <text x="48" y="80" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="8">Mini 22 cm</text>
+                          </svg>
+                        </div>
+                      );
+                    }
+                    const tableW = Math.max(46, Math.min(115, Math.round((metric.inches / 40) * 110)));
+                    return (
+                      <div className="scale-visualizer-overlay">
+                        <svg viewBox="0 0 320 190" className="scale-svg">
+                          <rect x="0" y="0" width="320" height="190" fill="#140713" />
+                          <line x1="20" y1="158" x2="300" y2="158" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+                          {/* Chair silhouette */}
+                          <rect x="64" y="108" width="44" height="8" rx="3" fill="#2c1729" stroke="rgba(255,255,255,0.2)" />
+                          <rect x="66" y="76" width="8" height="36" rx="3" fill="#2c1729" stroke="rgba(255,255,255,0.2)" />
+                          <line x1="70" y1="116" x2="66" y2="158" stroke="rgba(255,255,255,0.25)" strokeWidth="2.5" />
+                          <line x1="102" y1="116" x2="106" y2="158" stroke="rgba(255,255,255,0.25)" strokeWidth="2.5" />
+                          <text x="86" y="175" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="9">Chaise std.</text>
+                          {/* Table scaled */}
+                          <rect x={200 - tableW / 2} y="106" width={tableW} height="10" rx="3" fill="#5eead4" stroke="#d4af37" strokeWidth="1.5" />
+                          <line x1={200 - tableW / 3} y1="116" x2={200 - tableW / 2.6} y2="158" stroke="#cbd5e1" strokeWidth="3" />
+                          <line x1={200 + tableW / 3} y1="116" x2={200 + tableW / 2.6} y2="158" stroke="#cbd5e1" strokeWidth="3" />
+                          <line x1={200 - tableW / 2} y1="90" x2={200 + tableW / 2} y2="90" stroke="#f3e5ab" strokeWidth="1.2" />
+                          <text x="200" y="83" textAnchor="middle" fill="#f3e5ab" fontSize="11" fontWeight="700">{metric.label}</text>
+                        </svg>
+                      </div>
+                    );
+                  })()}
                   
                   {selectedItemDetails.images && selectedItemDetails.images.length > 1 && (
                     <>
@@ -5325,6 +5649,47 @@ export default function App() {
                     </>
                   )}
                 </div>
+
+                {selectedItemDetails.category === 'lumiere' && (
+                  <div className="orbeus-led-bar" role="group" aria-label="Simulateur d'ambiance LED">
+                    {[
+                      { id: 'off', label: 'Jour', dot: '#cbd5e1' },
+                      { id: 'ambre', label: 'Ambre', dot: '#f59e0b' },
+                      { id: 'cyan', label: 'Cyan', dot: '#22d3ee' },
+                      { id: 'magenta', label: 'Magenta', dot: '#e879f9' },
+                      { id: 'rgbic', label: 'RGBIC', dot: 'conic-gradient(#f59e0b,#22d3ee,#e879f9,#f59e0b)' }
+                    ].map((mode) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        className={`orbeus-led-chip ${orbeusLedMode === mode.id ? 'active' : ''}`}
+                        onClick={() => setOrbeusLedMode(mode.id)}
+                      >
+                        <span className="orbeus-led-dot" style={{ background: mode.dot }} />
+                        <span>{mode.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {selectedItemDetails.images && selectedItemDetails.images.length > 1 && (
+                  <div className="modal-thumbs-strip">
+                    {selectedItemDetails.images.map((thumb, tIdx) => (
+                      <button
+                        key={tIdx}
+                        type="button"
+                        className={`modal-thumb-btn ${tIdx === activeImageIdx ? 'active' : ''}`}
+                        onClick={() => {
+                          setShowScaleView(false);
+                          setActiveImageIdx(tIdx);
+                        }}
+                        aria-label={`Photo ${tIdx + 1}`}
+                      >
+                        <img src={thumb} alt={`${selectedItemDetails.title} — vue ${tIdx + 1}`} loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Right Column: Clean Minimalist Product Specs & Actions */}
@@ -5394,7 +5759,7 @@ export default function App() {
                 <div className="product-modal-purchase-box">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px' }}>
                     <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>Prix de la pièce :</span>
-                    <span style={{ fontSize: '1.75rem', fontWeight: '800', color: '#fff', fontFamily: 'var(--font-heading)' }}>
+                    <span className="modal-price-value" style={{ fontSize: '1.75rem', fontWeight: '800', fontFamily: 'var(--font-heading)' }}>
                       {formatPrice(selectedItemDetails.price)}
                     </span>
                   </div>

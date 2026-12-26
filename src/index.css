@@ -6075,6 +6075,787 @@ body.blacklight-mode .btn-cta-nav:hover {
   }
 }
 
+/* ==========================================================================
+   EDITION « DESIGN NO LIMIT » — HERO CINEMATIQUE, BENTO, LED, ECHELLE,
+   APERCU BOIS×EPOXY, AMBIANCES DYNAMIQUES & MODE GALERIE CLAIRE
+   ========================================================================== */
+
+/* 1. Hero Ken Burns + Story Progress Bars */
+.hero-showcase-featured {
+  position: relative;
+}
+
+.hero-kenburns-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.hero-kenburns-img.is-active {
+  opacity: 1;
+  animation: epKenBurns 6.2s ease-out forwards;
+}
+
+.hero-showcase-featured.is-paused .hero-kenburns-img.is-active,
+.hero-showcase-featured.is-paused .hero-story-fill {
+  animation-play-state: paused;
+}
+
+@keyframes epKenBurns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.075); }
+}
+
+.hero-featured-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.hero-story-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.hero-story-bar {
+  position: relative;
+  height: 3px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.hero-story-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #f3e5ab, #d4af37);
+  border-radius: 999px;
+}
+
+.hero-story-bar.done .hero-story-fill {
+  width: 100%;
+}
+
+.hero-story-bar.active .hero-story-fill {
+  animation: epStoryFill 5.5s linear forwards;
+}
+
+@keyframes epStoryFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.hero-featured-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.hero-open-piece-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 229, 171, 0.45);
+  background: rgba(18, 4, 16, 0.66);
+  color: #f3e5ab;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.hero-open-piece-btn:hover {
+  background: #d4af37;
+  color: #140412;
+  border-color: #d4af37;
+}
+
+/* 2. Theme 3-State Pill */
+.theme-mode-icon {
+  flex-shrink: 0;
+}
+
+.theme-mode-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.btn-uv-badge.theme-mode-galerie {
+  background: rgba(243, 229, 171, 0.16);
+  border-color: rgba(212, 175, 55, 0.55);
+  color: #f3e5ab;
+}
+
+/* 3. Dynamic Ambient Mood by Category */
+.ambient-aurora-blob {
+  transition: background 1s ease;
+}
+
+.app-shell[data-mood="lumiere"] .blob-epoxy-1 {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.32) 0%, rgba(180, 83, 9, 0.1) 45%, transparent 72%);
+}
+.app-shell[data-mood="lumiere"] .blob-gold-2 {
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.24) 0%, rgba(212, 175, 55, 0.08) 45%, transparent 72%);
+}
+
+.app-shell[data-mood="table"] .blob-epoxy-1 {
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.28) 0%, rgba(13, 148, 136, 0.1) 45%, transparent 72%);
+}
+.app-shell[data-mood="table"] .blob-amethyst-3 {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(3, 105, 161, 0.08) 45%, transparent 72%);
+}
+
+.app-shell[data-mood="jewelry"] .blob-epoxy-1 {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.26) 0%, rgba(6, 95, 70, 0.09) 45%, transparent 72%);
+}
+.app-shell[data-mood="jewelry"] .blob-rose-4 {
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.24) 0%, rgba(190, 24, 93, 0.08) 45%, transparent 72%);
+}
+
+.app-shell[data-mood="lichtenberg"] .blob-epoxy-1 {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.38) 0%, rgba(88, 28, 135, 0.12) 45%, transparent 72%);
+}
+.app-shell[data-mood="lichtenberg"] .blob-amethyst-3 {
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.3) 0%, rgba(67, 56, 202, 0.1) 45%, transparent 72%);
+}
+
+.app-shell[data-mood="laser"] .blob-epoxy-1 {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.28) 0%, rgba(159, 18, 57, 0.1) 45%, transparent 72%);
+}
+.app-shell[data-mood="laser"] .blob-gold-2 {
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.26) 0%, rgba(126, 34, 206, 0.08) 45%, transparent 72%);
+}
+
+/* 4. Magazine Bento Gallery Grid & Liquid Epoxy 3D Tilt */
+.gallery-grid .art-card {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.22s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  .gallery-grid .art-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+    background: radial-gradient(circle 220px at var(--mx) var(--my), rgba(255, 255, 255, 0.16), transparent 68%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .gallery-grid .art-card:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 981px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+
+  .gallery-grid .art-card.bento-span-desktop {
+    grid-column: span 2;
+  }
+
+  .gallery-grid .art-card.bento-span-desktop .art-image-wrapper {
+    aspect-ratio: 16 / 7.2;
+  }
+}
+
+@media (max-width: 640px) {
+  .gallery-grid.mobile-grid-2 .art-card.bento-span-mobile {
+    grid-column: 1 / -1;
+  }
+
+  .gallery-grid.mobile-grid-2 .art-card.bento-span-mobile .art-image-wrapper {
+    aspect-ratio: 16 / 10;
+  }
+
+  .theme-mode-label {
+    display: none;
+  }
+}
+
+/* 5. Clickable Capabilities (#materials) */
+.capability-card {
+  cursor: pointer;
+}
+
+.capability-card:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+@media (min-width: 769px) {
+  .capability-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212, 175, 55, 0.55) !important;
+  }
+}
+
+/* 6. Product Modal: Orbeus LED Halo Simulator, Thumbs Strip & Scale Comparator */
+.product-modal-media-col {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.orbeus-halo-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.45s ease, background 0.45s ease;
+}
+
+.orbeus-led-off .product-modal-main-img {
+  filter: brightness(0.86) saturate(0.72) contrast(1.06);
+}
+.orbeus-led-off .orbeus-halo-overlay {
+  background: none;
+  opacity: 0;
+}
+
+.orbeus-led-ambre .orbeus-halo-overlay {
+  background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.34) 0%, rgba(217, 119, 6, 0.14) 36%, transparent 70%);
+  mix-blend-mode: screen;
+}
+
+.orbeus-led-cyan .orbeus-halo-overlay {
+  background: radial-gradient(circle at 50% 42%, rgba(34, 211, 238, 0.42) 0%, rgba(14, 165, 233, 0.18) 38%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+.orbeus-led-magenta .orbeus-halo-overlay {
+  background: radial-gradient(circle at 50% 42%, rgba(232, 121, 249, 0.4) 0%, rgba(168, 85, 247, 0.16) 38%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+.orbeus-led-rgbic .orbeus-halo-overlay {
+  background: conic-gradient(from 0deg at 50% 42%, rgba(245, 158, 11, 0.36), rgba(34, 211, 238, 0.36), rgba(232, 121, 249, 0.36), rgba(245, 158, 11, 0.36));
+  mix-blend-mode: screen;
+  opacity: 0.72;
+  animation: epRgbicSpin 8s linear infinite;
+}
+
+@keyframes epRgbicSpin {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.orbeus-led-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.orbeus-led-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.orbeus-led-chip.active {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.16);
+  color: #fff;
+}
+
+.orbeus-led-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.modal-thumbs-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.modal-thumbs-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.modal-thumb-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #0a040c;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: all 0.2s ease;
+}
+
+.modal-thumb-btn.active {
+  border-color: #d4af37;
+  opacity: 1;
+}
+
+.modal-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scale-toggle-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 14;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #f3e5ab;
+  background: rgba(12, 4, 14, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.scale-toggle-btn.active {
+  background: #d4af37;
+  color: #140412;
+}
+
+.scale-visualizer-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: #140713;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.scale-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+
+/* 7. Live Bois × Rivière Époxy Preview (#devis Étape 2) */
+.live-material-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  margin-bottom: 12px;
+}
+
+.live-preview-slab-box {
+  position: relative;
+  height: 92px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.42);
+}
+
+.live-epoxy-river-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 12px var(--river-glow));
+}
+
+.slab-walnut {
+  background: repeating-linear-gradient(28deg, #3b2314 0px, #52311d 6px, #29160b 12px, #5e3a23 18px);
+}
+.slab-maple {
+  background: repeating-linear-gradient(22deg, #e5c494 0px, #f5dec0 6px, #d1a970 12px);
+}
+.slab-cedar {
+  background: repeating-linear-gradient(34deg, #9e472a 0px, #bc5f40 6px, #7b321b 12px);
+}
+.slab-cherry {
+  background: repeating-linear-gradient(26deg, #8b3a2b 0px, #ab4c39 6px, #6c281c 12px);
+}
+.slab-rosewood {
+  background: repeating-linear-gradient(32deg, #5d1d24 0px, #7b2d35 6px, #3e1116 12px);
+}
+
+.live-epoxy-river-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 12px var(--river-glow));
+}
+
+.live-river-shimmer {
+  animation: epRiverPulse 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes epRiverPulse {
+  from { opacity: 0.35; }
+  to { opacity: 0.78; }
+}
+
+.live-preview-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.live-preview-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: rgba(212, 175, 55, 0.16);
+  color: #f3e5ab;
+}
+
+.live-preview-caption strong {
+  color: #fff;
+}
+
+.live-preview-caption small {
+  color: var(--text-secondary);
+}
+
+/* 8. True Light Museum Theme: Galerie Claire (Ivoire & Or) */
+body.gallery-light-mode {
+  --bg-primary: #f8f4ef;
+  --bg-secondary: #efe8df;
+  --bg-tertiary: #f3ede5;
+  --text-primary: #1e0a19;
+  --text-secondary: #57364f;
+  --text-muted: #705068;
+  --border-color: rgba(135, 50, 118, 0.15);
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(135, 50, 118, 0.15);
+  background-color: #f8f4ef;
+  color: #1e0a19;
+}
+
+body.gallery-light-mode::before {
+  opacity: 0.02;
+}
+
+body.gallery-light-mode .ambient-aurora-blob.blob-epoxy-1 {
+  background: radial-gradient(circle, rgba(176, 84, 156, 0.16) 0%, transparent 70%);
+}
+body.gallery-light-mode .ambient-aurora-blob.blob-gold-2 {
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 70%);
+}
+body.gallery-light-mode .ambient-aurora-blob.blob-amethyst-3,
+body.gallery-light-mode .ambient-aurora-blob.blob-rose-4 {
+  background: radial-gradient(circle, rgba(190, 75, 140, 0.12) 0%, transparent 70%);
+}
+
+body.gallery-light-mode .header-nav,
+body.gallery-light-mode .header-nav.scrolled {
+  background: rgba(250, 246, 241, 0.94) !important;
+  border-color: rgba(135, 50, 118, 0.16) !important;
+  box-shadow: 0 8px 28px rgba(45, 18, 38, 0.08) !important;
+}
+
+body.gallery-light-mode .nav-links {
+  background: #faf6f1;
+}
+
+body.gallery-light-mode .nav-link {
+  color: #4f2c46;
+}
+body.gallery-light-mode .nav-link:hover,
+body.gallery-light-mode .nav-link.active {
+  color: #1e0a19;
+}
+
+body.gallery-light-mode .btn-uv-badge,
+body.gallery-light-mode .btn-cart-nav,
+body.gallery-light-mode .currency-select,
+body.gallery-light-mode .portfolio-tool-btn,
+body.gallery-light-mode .gallery-view-btn {
+  background: rgba(30, 10, 25, 0.05);
+  border-color: rgba(135, 50, 118, 0.22);
+  color: #1e0a19;
+}
+
+.gallery-load-more-btn {
+  max-width: 100%;
+  white-space: normal !important;
+  text-align: center;
+  line-height: 1.35;
+}
+
+body.gallery-light-mode .modal-nav-pill,
+body.gallery-light-mode .checkout-close,
+body.gallery-light-mode .ask-piece-link-btn {
+  color: #1e0a19;
+  background: rgba(30, 10, 25, 0.06);
+  border-color: rgba(135, 50, 118, 0.28);
+}
+
+body.gallery-light-mode .modal-nav-pill:hover,
+body.gallery-light-mode .ask-piece-link-btn:hover {
+  background: rgba(135, 50, 118, 0.14);
+  border-color: #873276;
+  color: #1e0a19;
+}
+
+body.gallery-light-mode .btn-cta-nav {
+  background: rgba(135, 50, 118, 0.1);
+  border-color: rgba(135, 50, 118, 0.48);
+  color: #46103b;
+}
+
+body.gallery-light-mode .btn-secondary {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(135, 50, 118, 0.24);
+  color: #1e0a19;
+}
+
+body.gallery-light-mode .glass {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(135, 50, 118, 0.14);
+  box-shadow: 0 10px 30px rgba(45, 18, 38, 0.07);
+}
+
+body.gallery-light-mode .section-title {
+  background: linear-gradient(135deg, #1e0a19 20%, #873276 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.gallery-light-mode .art-title,
+body.gallery-light-mode .pigment-name,
+body.gallery-light-mode .choice-title,
+body.gallery-light-mode .contact-info-title,
+body.gallery-light-mode .about-feat-text h4,
+body.gallery-light-mode .hero-stat-pill strong,
+body.gallery-light-mode .art-price,
+body.gallery-light-mode .checkout-title,
+body.gallery-light-mode .product-spec-val,
+body.gallery-light-mode .modal-price-value,
+body.gallery-light-mode .live-preview-caption strong {
+  color: #1e0a19 !important;
+}
+
+body.gallery-light-mode .hero-content-col .badge,
+body.gallery-light-mode .editorial-catalog-tag,
+body.gallery-light-mode .museum-plaque-ref,
+body.gallery-light-mode .live-preview-tag {
+  color: #7c4d00;
+}
+
+body.gallery-light-mode .hero-stat-pill,
+body.gallery-light-mode .filter-btn,
+body.gallery-light-mode .faq-filter-btn,
+body.gallery-light-mode .stock-toggle-btn,
+body.gallery-light-mode .gallery-sort-select,
+body.gallery-light-mode .gallery-search-input,
+body.gallery-light-mode .builder-input,
+body.gallery-light-mode .builder-select,
+body.gallery-light-mode .builder-textarea,
+body.gallery-light-mode .faq-search-input,
+body.gallery-light-mode .order-tracker-input,
+body.gallery-light-mode .swatch-pill-card {
+  background: #ffffff;
+  border-color: rgba(135, 50, 118, 0.2);
+  color: #1e0a19;
+}
+
+body.gallery-light-mode .filter-btn.active,
+body.gallery-light-mode .faq-filter-btn.active {
+  background: #1e0a19;
+  color: #f8f4ef;
+  border-color: #1e0a19;
+}
+
+body.gallery-light-mode .filter-btn.active .filter-count-pill {
+  background: rgba(248, 244, 239, 0.2);
+  color: #f8f4ef;
+}
+
+body.gallery-light-mode .swatch-text strong {
+  color: #1e0a19;
+}
+
+body.gallery-light-mode .art-info {
+  background: #ffffff;
+  border-top-color: rgba(135, 50, 118, 0.1);
+}
+
+body.gallery-light-mode .art-footer {
+  border-top-color: rgba(135, 50, 118, 0.1);
+}
+
+body.gallery-light-mode .mobile-bottom-bar {
+  background: rgba(250, 246, 241, 0.96);
+  border-top-color: rgba(135, 50, 118, 0.15);
+}
+
+body.gallery-light-mode .mobile-tab-item {
+  color: #6b4963;
+}
+body.gallery-light-mode .mobile-tab-item.active {
+  color: #873276;
+}
+
+body.gallery-light-mode .mobile-sheet-card,
+body.gallery-light-mode .cart-drawer,
+body.gallery-light-mode .product-modal-card,
+body.gallery-light-mode .checkout-card,
+body.gallery-light-mode .product-modal-purchase-box {
+  background: #faf6f1;
+  color: #1e0a19;
+}
+
+body.gallery-light-mode .mobile-sheet-header h3,
+body.gallery-light-mode .mobile-sheet-text strong,
+body.gallery-light-mode .cart-item-title,
+body.gallery-light-mode .cart-summary-line.total,
+body.gallery-light-mode .care-accordion-header,
+body.gallery-light-mode .card-history h3,
+body.gallery-light-mode .care-guide-toggle {
+  color: #1e0a19 !important;
+}
+
+body.gallery-light-mode .orbeus-banner-compact,
+body.gallery-light-mode .loi25-link-btn,
+body.gallery-light-mode .similar-strip-title {
+  color: #7a2368;
+}
+
+body.gallery-light-mode .similar-mini-card {
+  background: #ffffff;
+  border-color: rgba(135, 50, 118, 0.15);
+}
+
+body.gallery-light-mode .similar-mini-info strong {
+  color: #1e0a19;
+}
+
+body.gallery-light-mode .similar-mini-info span {
+  color: #8a5a00;
+}
+
+body.gallery-light-mode .orbeus-led-chip {
+  background: #ffffff;
+  border-color: rgba(135, 50, 118, 0.2);
+  color: #4f2c46;
+}
+
+body.gallery-light-mode .orbeus-led-chip.active {
+  color: #1e0a19;
+  border-color: #b8860b;
+  background: rgba(212, 175, 55, 0.2);
+}
+
+body.gallery-light-mode .footer-main {
+  background: #efe8df;
+  border-top-color: rgba(135, 50, 118, 0.15);
+}
+
+body.gallery-light-mode .capability-card .capability-title-short {
+  color: #ffffff !important;
+}
+
+body.gallery-light-mode .hero-showcase-text strong,
+body.gallery-light-mode .hero-showcase-text span {
+  color: #ffffff !important;
+}
+
+body.gallery-light-mode .btn-primary,
+body.gallery-light-mode .btn-primary * {
+  color: #ffffff;
+}
+
+body.gallery-light-mode .art-badge {
+  color: #f8fafc;
+}
+
+body.gallery-light-mode .rounded-section {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(135, 50, 118, 0.12) !important;
+}
+
+@media (max-width: 768px) {
+  body.gallery-light-mode .rounded-section {
+    background: transparent !important;
+    border-top-color: rgba(135, 50, 118, 0.12) !important;
+  }
+
+  body.gallery-light-mode .gallery-grid.mobile-grid-2 .art-card {
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  body.gallery-light-mode .gallery-grid.mobile-grid-2 .art-price {
+    color: #8a5a00 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-kenburns-img.is-active,
+  .hero-story-bar.active .hero-story-fill,
+  .orbeus-led-rgbic .orbeus-halo-overlay,
+  .live-river-shimmer {
+    animation: none !important;
+  }
+}
+
+
+
+
+
+
+
+
+
 
 
 
