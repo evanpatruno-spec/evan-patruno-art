@@ -16,20 +16,13 @@ import {
 import { 
   Sparkles, 
   Flame, 
-  Zap, 
-  Gem, 
   Hammer, 
   ChevronRight, 
-  ChevronLeft, 
   CheckCircle2, 
   Mail, 
   Phone, 
   MapPin, 
   Send,
-  Scissors,
-  Printer,
-  Camera,
-  ChefHat,
   Calculator,
   History,
   Search,
@@ -49,6 +42,9 @@ import {
   faqItems,
   instagramPosts
 } from './data/catalogData';
+
+const WORKSHOP_EMAIL = 'art@evanpatruno.ca';
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${WORKSHOP_EMAIL}`;
 
 const Instagram = ({ size = 24, ...props }) => (
   <svg 
@@ -203,30 +199,9 @@ export default function App() {
   const [adminHistorySearch, setAdminHistorySearch] = useState('');
   const [adminHistoryTab, setAdminHistoryTab] = useState('all'); // 'all', 'devis', 'orders'
 
-  // Custom Project Builder State
+  // Historique / Références State
   const [devisHistorySearch, setDevisHistorySearch] = useState('');
   const [devisHistoryFilter, setDevisHistoryFilter] = useState('all');
-  const [builderStep, setBuilderStep] = useState(1);
-  const [projectData, setProjectData] = useState({
-    type: '',
-    wood: '',
-    epoxy: '',
-    legs: '',
-    dimensions: '',
-    notes: '',
-    name: '',
-    email: '',
-    phone: '',
-    fileBase64: '',
-    fileName: '',
-    fileSize: '',
-    cloudLink: '',
-    presetSize: '',
-    length: '',
-    width: '',
-    thickness: ''
-  });
-  const [builderSubmitted, setBuilderSubmitted] = useState(false);
 
   // Simple Contact Form State
   const [contactSubmitted, setContactSubmitted] = useState(false);
@@ -321,7 +296,6 @@ export default function App() {
     consentLoi25: false
   });
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
-  const [builderConsentLoi25, setBuilderConsentLoi25] = useState(false);
   const [contactConsentLoi25, setContactConsentLoi25] = useState(false);
   
   // Admin Activity Log State
@@ -594,31 +568,9 @@ export default function App() {
     onlyAvailableFilter,
     gallerySort,
     showAllGallery,
-    builderStep,
     devisHistoryFilter,
     faqActiveCategory
   ]);
-
-  // Weight and price helper functions
-  const calculateEstimatedWeight = () => {
-    const l = parseFloat(projectData.length) || 0;
-    const w = parseFloat(projectData.width) || 0;
-    const t = parseFloat(projectData.thickness) || 0;
-    if (l <= 0 || w <= 0 || t <= 0) return null;
-
-    const volumeCuIn = l * w * t;
-    const volumeCm3 = volumeCuIn * 16.3871;
-    
-    // Average density of wood/resin composite: ~0.72 g/cm3 for boards, ~0.85 g/cm3 for river tables
-    const density = projectData.type === 'Table rivière' ? 0.85 : 0.72;
-    const weightKg = (volumeCm3 * density) / 1000;
-    const weightLbs = weightKg * 2.20462;
-    
-    return {
-      kg: weightKg.toFixed(1),
-      lbs: weightLbs.toFixed(1)
-    };
-  };
 
   const getPriceNumber = (priceStr) => {
     if (!priceStr || priceStr.toLowerCase().includes('demande')) {
@@ -928,7 +880,11 @@ export default function App() {
       const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       const inputHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-      const targetHash = import.meta.env.VITE_ADMIN_PASSWORD_HASH || "a9046256d5e25e2ca5df112b83b09ca49da7c8ba399228928b9d680b49b9c780";
+      const targetHash = import.meta.env.VITE_ADMIN_PASSWORD_HASH;
+      if (!targetHash) {
+        setAdminError("Accès administrateur non configuré sur cet environnement.");
+        return;
+      }
 
       if (inputHash === targetHash) {
         setIsAdminLoggedIn(true);
@@ -1106,7 +1062,6 @@ export default function App() {
     const builderMap = {
       laser: 'Découpe & Gravure laser',
       impression3d: 'Impression 3D',
-      kumihimo: 'Bracelet Kumihimo',
       drone: 'Photo/Vidéo Drone'
     };
     if (filterMap[type]) {
@@ -1122,31 +1077,6 @@ export default function App() {
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
       showToast(`✉️ Formulaire pré-rempli : ${builderMap[type]}`);
     }
-  };
-
-  const getWoodSlabClass = (woodStr = '') => {
-    const w = woodStr.toLowerCase();
-    if (w.includes('noyer')) return 'slab-walnut';
-    if (w.includes('érable') || w.includes('erable')) return 'slab-maple';
-    if (w.includes('cèdre') || w.includes('cedre')) return 'slab-cedar';
-    if (w.includes('cerisier')) return 'slab-cherry';
-    if (w.includes('rose')) return 'slab-rosewood';
-    return 'slab-walnut';
-  };
-
-  const getEpoxyRiverPalette = (epoxyStr = '') => {
-    const e = epoxyStr.toLowerCase();
-    if (e.includes('pas d') || e.includes('sans résine')) return { none: true, c1: '#5c3824', c2: '#3f2416', glow: 'transparent' };
-    if (e.includes('abysse')) return { c1: '#38bdf8', c2: '#0c4a6e', glow: 'rgba(56, 189, 248, 0.5)' };
-    if (e.includes('océan') || e.includes('mer')) return { c1: '#22d3ee', c2: '#0369a1', glow: 'rgba(34, 211, 238, 0.55)' };
-    if (e.includes('turquoise')) return { c1: '#5eead4', c2: '#0f766e', glow: 'rgba(45, 212, 191, 0.55)' };
-    if (e.includes('émeraude') || e.includes('emeraude')) return { c1: '#34d399', c2: '#065f46', glow: 'rgba(52, 211, 153, 0.5)' };
-    if (e.includes('noir') || e.includes('onyx')) return { c1: '#64748b', c2: '#0f172a', glow: 'rgba(148, 163, 184, 0.35)' };
-    if (e.includes('doré') || e.includes('or') || e.includes('cuivr')) return { c1: '#fef08a', c2: '#b45309', glow: 'rgba(251, 191, 36, 0.55)' };
-    if (e.includes('lave') || e.includes('rouge') || e.includes('bronze')) return { c1: '#fb7185', c2: '#991b1b', glow: 'rgba(244, 63, 94, 0.5)' };
-    if (e.includes('améthyste') || e.includes('violet')) return { c1: '#e879f9', c2: '#6b21a8', glow: 'rgba(217, 70, 239, 0.55)' };
-    if (e.includes('transparent') || e.includes('verre') || e.includes('cristal')) return { c1: '#f1f5f9', c2: '#94a3b8', glow: 'rgba(226, 232, 240, 0.55)' };
-    return { c1: '#5eead4', c2: '#0e7490', glow: 'rgba(45, 212, 191, 0.5)' };
   };
 
   const getScaleMetric = (item) => {
@@ -1178,20 +1108,6 @@ export default function App() {
     e.currentTarget.style.setProperty('--ry', '0deg');
     e.currentTarget.style.setProperty('--mx', '50%');
     e.currentTarget.style.setProperty('--my', '50%');
-  };
-
-  // Custom Builder Next/Prev handlers
-  const handleNextStep = () => {
-    if (builderStep < 4) setBuilderStep(prev => prev + 1);
-  };
-
-  const handlePrevStep = () => {
-    if (builderStep > 1) setBuilderStep(prev => prev - 1);
-  };
-
-  const selectProjectType = (type) => {
-    setProjectData(prev => ({ ...prev, type }));
-    handleNextStep();
   };
 
   const handleOpenItemDetails = (item) => {
@@ -1292,129 +1208,6 @@ export default function App() {
     showToast(`✉️ Sujet pré-rempli pour « ${item.title} »`);
   };
 
-  const handleSelectPreset = (preset, dims) => {
-    let parsed = {};
-    if (dims !== 'custom') {
-      const cleanDims = dims.replace(/"/g, '');
-      const parts = cleanDims.split(' x ');
-      if (parts.length === 3) {
-        parsed = {
-          length: parseFloat(parts[0]) || '',
-          width: parseFloat(parts[1]) || '',
-          thickness: parseFloat(parts[2]) || ''
-        };
-      }
-    }
-    setProjectData(prev => {
-      const l = dims === 'custom' ? (prev.length || '') : (parsed.length || '');
-      const w = dims === 'custom' ? (prev.width || '') : (parsed.width || '');
-      const t = dims === 'custom' ? (prev.thickness || '') : (parsed.thickness || '');
-      return {
-        ...prev,
-        presetSize: preset,
-        dimensions: dims === 'custom' ? `${l}" x ${w}" x ${t}"` : dims,
-        length: l,
-        width: w,
-        thickness: t
-      };
-    });
-  };
-
-  const handleCustomDimensionChange = (field, value) => {
-    setProjectData(prev => {
-      const updated = { ...prev, [field]: value };
-      const l = updated.length || '0';
-      const w = updated.width || '0';
-      const t = updated.thickness || '0';
-      updated.dimensions = `${l}" x ${w}" x ${t}"`;
-      return updated;
-    });
-  };
-
-  const calculateLiveEstimate = (data) => {
-    if (!data.type) return null;
-    
-    // Non-wood/epoxy projects simple pricing fallbacks
-    if (data.type === 'Bijou en bois/époxy') return { min: 45, max: 95 };
-    if (data.type === 'Fractale de Lichtenberg') return { min: 140, max: 280 };
-    if (data.type === 'Découpe & Gravure laser') return { min: 60, max: 220 };
-    if (data.type === 'Impression 3D') return { min: 25, max: 150 };
-    if (data.type === 'Bracelet Kumihimo') return { min: 20, max: 45 };
-    if (data.type === 'Photo/Vidéo Drone') return { min: 180, max: 450 };
-
-    // Wood & Epoxy projects calculations (Tables and Presentation boards)
-    let length = parseFloat(data.length);
-    let width = parseFloat(data.width);
-    let thickness = parseFloat(data.thickness);
-
-    // Fallback if dimensions aren't fully specified
-    if (isNaN(length) || isNaN(width) || isNaN(thickness) || length <= 0 || width <= 0 || thickness <= 0) {
-      if (data.type === 'Planche de présentation') {
-        return { min: 120, max: 290 }; // generic range for presentation board
-      }
-      if (data.type === 'Table rivière') {
-        return { min: 1200, max: 3200 }; // generic range for table
-      }
-      return null;
-    }
-
-    // Wood price factor
-    let bfPrice = 9; // average/default
-    if (data.wood) {
-      if (data.wood.includes('Noyer')) bfPrice = 14;
-      else if (data.wood.includes('Érable')) bfPrice = 9;
-      else if (data.wood.includes('Cèdre')) bfPrice = 7;
-      else if (data.wood.includes('Cerisier')) bfPrice = 10;
-    }
-
-    // Epoxy inclusion factor
-    let hasEpoxy = data.epoxy && !data.epoxy.includes("Sans résine") && !data.epoxy.includes("Pas d'époxy");
-    let epoxyFraction = 0;
-    if (hasEpoxy) {
-      epoxyFraction = data.type === 'Table rivière' ? 0.30 : 0.15;
-    }
-
-    // Calculations
-    const totalVolume = length * width * thickness;
-    const woodBF = (totalVolume * (1 - epoxyFraction)) / 12;
-    const woodCost = woodBF * bfPrice;
-
-    let epoxyCost = 0;
-    if (hasEpoxy) {
-      const epoxyVolumeLiters = totalVolume * epoxyFraction * 0.0163871;
-      epoxyCost = epoxyVolumeLiters * 28; // $28 per liter
-    }
-
-    // Labor hours estimate
-    let laborHours = 0;
-    if (data.type === 'Planche de présentation') {
-      laborHours = length > 20 ? 6 : 4;
-    } else if (data.type === 'Table rivière') {
-      laborHours = length > 60 ? 30 : 20;
-    }
-    const laborCost = laborHours * 40; // $40 per hour
-
-    // Piétement (legs) for tables
-    let legsCost = 0;
-    if (data.type === 'Table rivière' && data.legs) {
-      if (data.legs.includes('X')) legsCost = 130;
-      else if (data.legs.includes('Trapèze') || data.legs.includes('H')) legsCost = 150;
-      else if (data.legs.includes('Épingle')) legsCost = 80;
-      else if (data.legs.includes('Mikado') || data.legs.includes('Araignée')) legsCost = 250;
-    }
-
-    const finishingCost = data.type === 'Table rivière' ? 100 : 20;
-
-    const baseCost = woodCost + epoxyCost + laborCost + legsCost + finishingCost;
-    const retailPrice = baseCost * 1.4; // 1.4x markup
-
-    // Return a realistic range (+/- 10%)
-    const min = Math.round(retailPrice * 0.9);
-    const max = Math.round(retailPrice * 1.1);
-    
-    return { min, max, woodBF: woodBF.toFixed(1), epoxyLiters: (totalVolume * epoxyFraction * 0.0163871).toFixed(2) };
-  };
-
   const handleSaveEstimate = async (e) => {
     e.preventDefault();
     
@@ -1511,69 +1304,15 @@ export default function App() {
     });
   };
 
-  const handleBuilderSubmit = async (e) => {
-    if (e) e.preventDefault();
-    if (!projectData.name.trim() || !projectData.email.trim()) {
-      showToast("Veuillez indiquer votre nom et votre adresse courriel.", "error");
-      return;
-    }
-    if (!builderConsentLoi25) {
-      showToast("Veuillez accepter la politique de confidentialité (Loi 25) pour envoyer votre demande.", "error");
-      return;
-    }
-    
-    const est = calculateLiveEstimate(projectData);
-    const calculatedPrice = est ? `${est.min} $ - ${est.max} $ CAD` : 'Sur demande';
-
-    if (db) {
-      try {
-        await addDoc(collection(db, 'projects'), {
-          ...projectData,
-          consentLoi25: true,
-          estimatedPrice: calculatedPrice,
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        console.error("Erreur lors de la soumission du projet :", err);
-      }
-    }
-
-    // Envoi de la notification par courriel à evan.patruno@gmail.com via FormSubmit
-    const emailPayload = {
-      _subject: `Nouveau devis reçu - ${projectData.type || 'Projet sur mesure'}`,
-      Nom: projectData.name || 'Anonyme',
-      Courriel: projectData.email || 'Pas de courriel',
-      Téléphone: projectData.phone || 'Pas de téléphone',
-      Type: projectData.type || 'Non spécifié',
-      Bois: projectData.wood || 'Non spécifié',
-      Époxy: projectData.epoxy || 'Non spécifié',
-      Piétement: projectData.legs || 'Non spécifié',
-      Dimensions: projectData.dimensions || 'Non spécifié',
-      Estimation: calculatedPrice,
-      Notes: projectData.notes || 'Aucune',
-      Fichier: projectData.fileName ? `${projectData.fileName} (${projectData.fileSize})` : 'Aucun',
-      Lien_Conception: projectData.cloudLink || 'Aucun',
-      Consentement_Loi25: 'Accepté'
-    };
-
-    fetch("https://formsubmit.co/ajax/evan.patruno@gmail.com", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify(emailPayload)
-    }).catch(err => console.error("Erreur lors de l'envoi de l'email :", err));
-
-    setBuilderSubmitted(true);
-  };
-
   const handleContactSubmit = async (e) => {
     e.preventDefault();
     if (!contactConsentLoi25) {
       showToast("Veuillez accepter la politique de confidentialité (Loi 25).", "error");
       return;
     }
+    let firestoreSaved = false;
+    let emailSent = false;
+
     if (db) {
       try {
         await addDoc(collection(db, 'inquiries'), {
@@ -1581,26 +1320,37 @@ export default function App() {
           consentLoi25: true,
           createdAt: serverTimestamp()
         });
+        firestoreSaved = true;
       } catch (err) {
         console.error("Erreur lors de l'envoi du message :", err);
       }
     }
 
-    fetch("https://formsubmit.co/ajax/evan.patruno@gmail.com", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        _subject: `Nouveau message de contact - ${contactData.subject || 'Site Evan Patruno Art'}`,
-        Nom: contactData.name,
-        Courriel: contactData.email,
-        Sujet: contactData.subject || 'Sans sujet',
-        Message: contactData.message,
-        Consentement_Loi25: 'Accepté'
-      })
-    }).catch(err => console.error("Erreur lors de l'envoi de l'email de contact :", err));
+    try {
+      const res = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          _subject: `Nouveau message de contact - ${contactData.subject || 'Site Evan Patruno Art'}`,
+          Nom: contactData.name,
+          Courriel: contactData.email,
+          Sujet: contactData.subject || 'Sans sujet',
+          Message: contactData.message,
+          Consentement_Loi25: 'Accepté'
+        })
+      });
+      emailSent = res.ok;
+    } catch (err) {
+      console.error("Erreur lors de l'envoi de l'email de contact :", err);
+    }
+
+    if (!firestoreSaved && !emailSent) {
+      showToast(`Impossible d'envoyer le message pour le moment. Écrivez-nous directement à ${WORKSHOP_EMAIL}.`, "error");
+      return;
+    }
 
     setContactSubmitted(true);
   };
@@ -1673,24 +1423,28 @@ export default function App() {
     }
 
     // Notification courriel immédiate à l'atelier via FormSubmit
-    fetch("https://formsubmit.co/ajax/evan.patruno@gmail.com", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        _subject: `Nouvelle commande #${docId} - ${creationTitle}`,
-        Numero_Commande: docId,
-        Client: checkoutForm.name,
-        Courriel: checkoutForm.email,
-        Adresse_Livraison: `${checkoutForm.address}, ${checkoutForm.city}, ${checkoutForm.zip}`,
-        Oeuvre: creationTitle,
-        Montant_Total_CAD: `${totalWithShippingCAD} $ CAD`,
-        Mode_Paiement: checkoutForm.paymentMethod === 'interac' ? 'Virement Interac (info@evanpatruno.ca)' : 'Facture / Lien de paiement Stripe sécurisé',
-        Consentement_Loi25: 'Accepté'
-      })
-    }).catch(err => console.error("Erreur notification courriel commande :", err));
+    try {
+      await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          _subject: `Nouvelle commande #${docId} - ${creationTitle}`,
+          Numero_Commande: docId,
+          Client: checkoutForm.name,
+          Courriel: checkoutForm.email,
+          Adresse_Livraison: `${checkoutForm.address}, ${checkoutForm.city}, ${checkoutForm.zip}`,
+          Oeuvre: creationTitle,
+          Montant_Total_CAD: `${totalWithShippingCAD} $ CAD`,
+          Mode_Paiement: checkoutForm.paymentMethod === 'interac' ? `Virement Interac (${WORKSHOP_EMAIL})` : 'Facture / Lien de paiement Stripe sécurisé',
+          Consentement_Loi25: 'Accepté'
+        })
+      });
+    } catch (err) {
+      console.error("Erreur notification courriel commande :", err);
+    }
     
     const orderData = {
       orderId: docId,
@@ -1747,39 +1501,19 @@ export default function App() {
     }
   };
 
-  const resetBuilder = () => {
-    setBuilderStep(1);
-    setProjectData({
-      type: '',
-      wood: '',
-      epoxy: '',
-      legs: '',
-      dimensions: '',
-      notes: '',
-      name: '',
-      email: '',
-      phone: '',
-      fileBase64: '',
-      fileName: '',
-      fileSize: '',
-      cloudLink: ''
-    });
-    setBuilderSubmitted(false);
-  };
-
   // Qualificateur Chatbot Config
   const contextQuestions = {
+    '✨ Sculpture Orbéus': { key: 'orbeus_format', msg: '✨ Quel format de sculpture lumineuse Orbéus vous intéresse ?', choices: ['Grand Format (60-70 cm)', 'Mini LED (22 cm)', 'Duo sur mesure'] },
     '🪵 Table sur mesure': { key: 'wood_detail', msg: '🌲 Quelle essence de bois préférez-vous ?', choices: ['Noyer noir', 'Frêne massif', 'Cèdre sauvage', 'Pas de préférence'] },
     '💎 Bijou unique': { key: 'jewelry_type', msg: '💍 Quel type de bijou recherchez-vous ?', choices: ['Pendentif', 'Bague', 'Boucles d\'oreilles', 'Sur-mesure'] },
     '⚡ Laser & Lichtenberg': { key: 'laser_type', msg: '⚡ Quel type de travail souhaitez-vous ?', choices: ['Gravure Laser 4\'x4\'', 'Découpe de mandalas/logos', 'Fractale de Lichtenberg'] },
     '🎨 Peinture & Toiles': { key: 'art_notes', msg: '🖌️ Quel format de toile ou style recherchez-vous ?', choices: ['Toile Fluid Art (Pouring)', 'Peinture abstraite', 'Autre format'] },
     '⚙️ Impression 3D': { key: 'print3d_type', msg: '⚙️ Quel type d\'impression 3D souhaitez-vous réaliser sur la Bambu P1S ?', choices: ['Figurine / Déco multi-couleurs', 'Prototypage mécanique / Boîtier', 'Autre pièce sur mesure'] },
-    '🧶 Bracelet Kumihimo': { key: 'kumihimo_style', msg: '🧶 Quel style de tressage ou couleur préférez-vous ?', choices: ['Tons chauds (Rouge/Or)', 'Tons froids (Bleu/Argent)', 'Autre préférence'] },
     '🚁 Vidéo / Photo Drone': { key: 'drone_job', msg: '🚁 Quel type de prestation drone désirez-vous (DJI Mini 3 Pro) ?', choices: ['Photo Immobilière', 'Suivi de chantier / Paysage', 'Vidéo événementielle'] }
   };
 
   const chatbotFlow = [
-    { key: 'project', msg: '👋 Bonjour ! Je suis l\'assistant virtuel d\'Evan Patruno Art. Quel est votre projet ?', choices: ['🪵 Table sur mesure', '💎 Bijou unique', '⚡ Laser & Lichtenberg', '🎨 Peinture & Toiles', '⚙️ Impression 3D', '🧶 Bracelet Kumihimo', '🚁 Vidéo / Photo Drone'] },
+    { key: 'project', msg: '👋 Bonjour ! Je suis l\'assistant virtuel d\'Evan Patruno Art. Quel est votre projet ?', choices: ['✨ Sculpture Orbéus', '🪵 Table sur mesure', '💎 Bijou unique', '⚡ Laser & Lichtenberg', '🎨 Peinture & Toiles', '⚙️ Impression 3D', '🚁 Vidéo / Photo Drone'] },
     { key: 'delay', msg: 'Parfait ! Dans quel délai souhaitez-vous concrétiser ce projet ?', choices: ['🔥 Rapidement (0-3 mois)', '📅 Moyen terme (3-6 mois)', '🔭 Je planifie pour plus tard'] },
     { key: 'name', msg: '😊 Super ! Pour personnaliser votre demande, quel est votre prénom ?', input: true, placeholder: 'Votre prénom...' },
     { key: 'contact', msg: 'Comment peut-on vous contacter (courriel ou téléphone) ?', input: true, placeholder: 'Téléphone ou courriel...' }
@@ -1790,7 +1524,7 @@ export default function App() {
     setChatbotWidgetActive(false);
     if (chatMessages.length === 0) {
       setChatMessages([
-        { sender: 'bot', text: '👋 Bonjour ! Je suis l\'assistant virtuel d\'Evan Patruno Art. Quel est votre projet ?', choices: ['🪵 Table sur mesure', '💎 Bijou unique', '⚡ Laser & Lichtenberg', '🎨 Peinture & Toiles', '⚙️ Impression 3D', '🧶 Bracelet Kumihimo', '🚁 Vidéo / Photo Drone'] }
+        { sender: 'bot', text: chatbotFlow[0].msg, choices: chatbotFlow[0].choices }
       ]);
       setChatbotStep(0);
       setChatbotAnswers({});
@@ -1825,7 +1559,7 @@ export default function App() {
 
     const dynamicFlowAfter = getDynamicFlow(choice, updatedAnswers);
     if (nextStepIndex >= dynamicFlowAfter.length) {
-      // Fin du chatbot : enregistrement dans Firestore
+      // Fin du chatbot : enregistrement Firestore + filet courriel FormSubmit
       if (db) {
         try {
           await addDoc(collection(db, 'chatbot_leads'), {
@@ -1836,7 +1570,26 @@ export default function App() {
           console.error("Erreur lors de l'enregistrement du lead :", err);
         }
       }
-      setChatMessages(prev => [...prev, { sender: 'bot', text: `✅ Merci ${updatedAnswers.name || ''} ! Vos coordonnées ont été enregistrées. Evan va vous recontacter très bientôt.` }]);
+      try {
+        await fetch(FORMSUBMIT_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `Nouveau lead Chatbot - ${updatedAnswers.project || 'Projet artistique'}`,
+            Projet: updatedAnswers.project || 'Non spécifié',
+            Detail: updatedAnswers.orbeus_format || updatedAnswers.wood_detail || updatedAnswers.jewelry_type || updatedAnswers.laser_type || updatedAnswers.art_notes || updatedAnswers.print3d_type || updatedAnswers.drone_job || 'Aucun',
+            Delai: updatedAnswers.delay || 'Non spécifié',
+            Prenom: updatedAnswers.name || 'Anonyme',
+            Contact: updatedAnswers.contact || 'Non spécifié'
+          })
+        });
+      } catch (err) {
+        console.error("Erreur notification courriel chatbot :", err);
+      }
+      setChatMessages(prev => [...prev, { sender: 'bot', text: `✅ Merci ${updatedAnswers.name || ''} ! Votre demande a bien été transmise à l'atelier. Evan va vous recontacter très bientôt.` }]);
       setChatbotInputVisible(false);
       return;
     }
@@ -1900,7 +1653,7 @@ export default function App() {
     <div>
       <div class="brand">EVAN PATRUNO <span>ART</span></div>
       <div style="font-size:13px;color:#555;margin-top:4px;">Atelier d'Ébénisterie &amp; Résine Époxy • Saint-Jean-sur-Richelieu, QC</div>
-      <div style="font-size:13px;color:#555;">info@evanpatruno.ca • 514-567-3249</div>
+      <div style="font-size:13px;color:#555;">art@evanpatruno.ca • 514-567-3249</div>
     </div>
     <div>
       <div class="doc-title">Facture Officielle</div>
@@ -2815,7 +2568,7 @@ export default function App() {
             {[
               { title: 'Mobilier en Bois & Époxy', emoji: '🪵', content: 'Nettoyage doux avec un chiffon microfibre humide. Évitez les produits abrasifs, protégez de la lumière directe prolongée du soleil et utilisez des sous-plats pour les objets chauds. Appliquez une huile protectrice (Rubio/Osmo) tous les 1 à 2 ans sur la partie bois.' },
               { title: 'Toiles & Peintures Acryliques', emoji: '🎨', content: 'Dépoussiérez uniquement avec un plumeau doux ou un pinceau sec et propre. Évitez l\'eau ou les chiffons humides sur la couche picturale. Conservez vos toiles à l\'abri de l\'humidité extrême et de l\'exposition directe au soleil.' },
-              { title: 'Bijoux Résine & Bracelets Kumihimo', emoji: '💎', content: 'Évitez de vaporiser du parfum ou d\'appliquer des crèmes directement sur le bijou. Retirez vos bijoux et bracelets Kumihimo avant la douche, la piscine ou le sport pour préserver l\'éclat des fibres tressées et de la résine.' },
+              { title: 'Bijoux en Bois Noble & Résine Époxy', emoji: '💎', content: 'Évitez de vaporiser du parfum ou d\'appliquer des crèmes directement sur le bijou. Retirez vos pendentifs et bagues avant la douche, la piscine ou le sport pour préserver l\'éclat du bois de rose et la transparence de la résine.' },
               { title: 'Impression 3D (PLA / PETG)', emoji: '⚙️', content: 'Les pièces imprimées en 3D (Bambu P1S) ne doivent pas être exposées à des températures supérieures à 50°C (comme dans une voiture en été) sous peine de ramollissement et déformation. Nettoyez à l\'eau tiède savonneuse.' }
             ].map((item, idx) => (
               <div key={idx} className={`care-accordion-item glass ${activeAccordion === idx ? 'active' : ''}`}>
@@ -2932,7 +2685,7 @@ export default function App() {
                       id="history-search"
                       name="historySearch"
                       type="text" 
-                      placeholder="Rechercher (noyer, planche, Tremblay)..." 
+                      placeholder="Rechercher (frêne, Orbéus, bijou, table)..." 
                       className="builder-input" 
                       style={{ paddingLeft: '40px', margin: 0, fontSize: '0.9rem', height: '42px', width: '100%' }}
                       value={devisHistorySearch}
@@ -2944,9 +2697,10 @@ export default function App() {
                   <div className="history-filter-strip" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {[
                       { id: 'all', label: 'Toutes les créations' },
-                      { id: 'board', label: '🍳 Planches' },
+                      { id: 'lumiere', label: '✨ Orbéus' },
                       { id: 'table', label: '🪵 Tables' },
                       { id: 'jewelry', label: '💎 Bijoux' },
+                      { id: 'board', label: '🍳 Planches' },
                       { id: 'lichtenberg', label: '⚡ Lichtenberg' },
                       { id: 'laser', label: '🎨 Laser' }
                     ].map(btn => (
@@ -3013,6 +2767,7 @@ export default function App() {
                               fontWeight: '600',
                               border: '1px solid rgba(212, 175, 55, 0.35)'
                             }}>
+                              {est.category === 'lumiere' && '✨ Orbéus'}
                               {est.category === 'board' && '🍳 Planche de service'}
                               {est.category === 'table' && '🪵 Table rivière'}
                               {est.category === 'jewelry' && '💎 Bijou'}
@@ -3270,7 +3025,7 @@ export default function App() {
                     <div className="contact-icon-box"><Mail size={18} /></div>
                     <div>
                       <span className="contact-label">Email</span>
-                      <p className="contact-value"><a href="mailto:info@evanpatruno.ca">info@evanpatruno.ca</a></p>
+                      <p className="contact-value"><a href="mailto:art@evanpatruno.ca">art@evanpatruno.ca</a></p>
                     </div>
                   </div>
 
@@ -4433,7 +4188,7 @@ export default function App() {
               </p>
               <div>
                 <strong style={{ color: '#fff', display: 'block', marginBottom: '4px' }}>1. Responsable de la protection des renseignements personnels</strong>
-                <span>Evan Patruno — Atelier Evan Patruno Art, Saint-Jean-sur-Richelieu (Québec), Canada • Courriel : <a href="mailto:info@evanpatruno.ca" style={{ color: 'var(--accent-epoxy)' }}>info@evanpatruno.ca</a> • Tél. : 514-567-3249.</span>
+                <span>Evan Patruno — Atelier Evan Patruno Art, Saint-Jean-sur-Richelieu (Québec), Canada • Courriel : <a href="mailto:art@evanpatruno.ca" style={{ color: 'var(--accent-epoxy)' }}>art@evanpatruno.ca</a> • Tél. : 514-567-3249.</span>
               </div>
               <div>
                 <strong style={{ color: '#fff', display: 'block', marginBottom: '4px' }}>2. Renseignements recueillis &amp; finalités</strong>
@@ -4445,7 +4200,7 @@ export default function App() {
               </div>
               <div>
                 <strong style={{ color: '#fff', display: 'block', marginBottom: '4px' }}>4. Vos droits (Accès, rectification et retrait)</strong>
-                <span>Vous pouvez en tout temps demander l'accès à vos renseignements personnels, leur rectification ou leur suppression définitive en écrivant à <a href="mailto:info@evanpatruno.ca" style={{ color: 'var(--accent-epoxy)' }}>info@evanpatruno.ca</a>.</span>
+                <span>Vous pouvez en tout temps demander l'accès à vos renseignements personnels, leur rectification ou leur suppression définitive en écrivant à <a href="mailto:art@evanpatruno.ca" style={{ color: 'var(--accent-epoxy)' }}>art@evanpatruno.ca</a>.</span>
               </div>
               <button type="button" className="btn-primary" onClick={() => setPrivacyModalOpen(false)} style={{ marginTop: '8px', width: '100%', padding: '12px' }}>
                 J'ai compris
@@ -4604,7 +4359,7 @@ export default function App() {
                     <span style={{ fontSize: '1.3rem' }}>🏦</span>
                     <span className="swatch-text">
                       <strong>Virement Interac</strong>
-                      <small>info@evanpatruno.ca</small>
+                      <small>art@evanpatruno.ca</small>
                     </span>
                   </button>
                   <button
@@ -4622,7 +4377,7 @@ export default function App() {
                 </div>
                 <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '8px', lineHeight: '1.45', background: 'rgba(255,255,255,0.03)', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
                   {checkoutForm.paymentMethod === 'interac'
-                    ? "🔒 Votre commande et votre certificat sont générés immédiatement. Vous pourrez effectuer votre virement Interac à info@evanpatruno.ca en indiquant votre numéro de commande."
+                    ? "🔒 Votre commande et votre certificat sont générés immédiatement. Vous pourrez effectuer votre virement Interac à art@evanpatruno.ca en indiquant votre numéro de commande."
                     : "🔒 Pour votre sécurité (norme PCI-DSS), aucune donnée de carte n'est saisie ici : vous recevrez un lien de paiement officiel Stripe Checkout par courriel."}
                 </p>
               </div>
@@ -5698,7 +5453,7 @@ export default function App() {
                 </span>
                 <span className="mobile-sheet-text">
                   <strong>Formulaire de contact</strong>
-                  <small>info@evanpatruno.ca</small>
+                  <small>art@evanpatruno.ca</small>
                 </span>
                 <ChevronRight size={17} />
               </a>
