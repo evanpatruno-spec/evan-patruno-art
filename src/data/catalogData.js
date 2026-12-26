@@ -334,20 +334,20 @@ export const portfolioItems = [
     title: "Ondes Saturne Dynamique — Sculpture Lumineuse Grand Format",
     category: "lumiere",
     categoryName: "Sculptures Lumineuses · Orbéus",
-    desc: "Modèle phare de la Collection Orbéus : six arcs sculpturaux renforcés en orbite ouverte autour d’un cœur Mini 220 mm interchangeable. Rétroéclairage LED 12 V dissimulé derrière les modules pour un halo cinématographique sans jonction visible.",
-    image: "/assets/lumieres/gf-saturne-01-salon.webp",
+    desc: "Modèle phare de la Collection Orbéus : six arcs sculpturaux renforcés en orbite ouverte autour d’un cœur Mini 220 mm interchangeable. Disponible en 9 finitions PLA couleur et éclairage LED 12 V RGBIC ou blanc chaud.",
+    image: "/assets/lumieres/g01-saturne-bleu-nuit-cyan.webp",
     images: [
+      "/assets/lumieres/g01-saturne-bleu-nuit-cyan.webp",
+      "/assets/lumieres/g07-saturne-noir-ruche-or.webp",
       "/assets/lumieres/gf-saturne-01-salon.webp",
-      "/assets/lumieres/gf-saturne-02-chalet.webp",
       "/assets/lumieres/gf-saturne-03-lounge.webp",
       "/assets/lumieres/gf-saturne-04-nordique.webp",
-      "/assets/lumieres/gf-saturne-05-bureau.webp",
-      "/assets/lumieres/gf-saturne-06-galerie.webp"
+      "/assets/lumieres/gf-saturne-05-bureau.webp"
     ],
     status: "available",
     statusText: "Sur commande · Lot #1",
     price: "369 $",
-    wood: "PLA minéral mat architectural · LED 12 V cUL/CSA",
+    wood: "PLA couleur architectural (9 teintes) · LED 12 V RGBIC / Blanc cUL/CSA",
     dimensions: "Ø 68 cm × 4,5 cm · 6 modules",
     mediums: "Système modulaire Option C (zéro jonction visible), kit d’extension 159 $ si vous avez déjà un Mini 220 mm"
   },
@@ -401,13 +401,17 @@ export const portfolioItems = [
     title: "Corolle Minérale — Sculpture Lumineuse Grand Format",
     category: "lumiere",
     categoryName: "Sculptures Lumineuses · Orbéus",
-    desc: "Douze pétales larges à courbure douce qui s’affinent vers l’extérieur. Leur profil chanfreiné accroche le halo arrière 2700 K sur toute la longueur de chaque pétale.",
-    image: "/assets/lumieres/gf-05-corolle-minerale.webp",
-    images: ["/assets/lumieres/gf-05-corolle-minerale.webp"],
+    desc: "Douze pétales larges à courbure douce qui s’affinent vers l’extérieur. Leur profil chanfreiné magnifie les dégradés LED RGBIC (Aurore Boréale, Émeraude ou Blanc Chaud).",
+    image: "/assets/lumieres/g06-corolle-ardoise-aurore.webp",
+    images: [
+      "/assets/lumieres/g06-corolle-ardoise-aurore.webp",
+      "/assets/lumieres/g09-corolle-emeraude-monstera.webp",
+      "/assets/lumieres/gf-05-corolle-minerale.webp"
+    ],
     status: "available",
     statusText: "Sur commande · Lot #1",
     price: "369 $",
-    wood: "PLA minéral mat architectural · LED 12 V cUL/CSA",
+    wood: "PLA couleur architectural (9 teintes) · LED 12 V RGBIC / Blanc cUL/CSA",
     dimensions: "Ø 68 cm × 4,5 cm · 12 pétales fuselés",
     mediums: "Système modulaire Option C (zéro jonction visible), kit d’extension 159 $ si vous avez déjà un Mini 220 mm"
   },
@@ -416,34 +420,43 @@ export const portfolioItems = [
     title: "Flamme Vortex — Sculpture Lumineuse Grand Format",
     category: "lumiere",
     categoryName: "Sculptures Lumineuses · Orbéus",
-    desc: "Douze lames cinétiques en S créent un tourbillon sculptural de 68 cm magnifié par un rétroéclairage ambré chaleureux, dans le prolongement de l’insert signature Vortex Éclipse.",
-    image: "/assets/lumieres/gf-06-flamme-vortex.webp",
-    images: ["/assets/lumieres/gf-06-flamme-vortex.webp"],
+    desc: "Douze lames cinétiques en S créent un tourbillon sculptural de 68 cm en Noir Carbone, Bronze Antique ou Prune, magnifié par un rétroéclairage RGBIC ou ambré.",
+    image: "/assets/lumieres/g03-flamme-carbone-feu.webp",
+    images: [
+      "/assets/lumieres/g03-flamme-carbone-feu.webp",
+      "/assets/lumieres/g10-flamme-vitrail-magenta-or.webp",
+      "/assets/lumieres/gf-06-flamme-vortex.webp"
+    ],
     status: "available",
     statusText: "Sur commande · Lot #1",
     price: "369 $",
-    wood: "PLA minéral mat architectural · LED 12 V cUL/CSA",
+    wood: "PLA couleur architectural (9 teintes) · LED 12 V RGBIC / Blanc cUL/CSA",
     dimensions: "Ø 68 cm × 4,5 cm · 12 lames en S",
     mediums: "Système modulaire Option C (zéro jonction visible), kit d’extension 159 $ si vous avez déjà un Mini 220 mm"
   },
   {
     id: 36,
-    title: "Anneau Mini 220 mm & Inserts Modulaires — Collection Orbéus",
+    title: "Anneau Mini 220 mm & Palette Couleurs RGB — Collection Orbéus",
     category: "lumiere",
     categoryName: "Sculptures Lumineuses · Orbéus",
-    desc: "Le cœur évolutif de la Collection Orbéus : un anneau mural lumineux compact de 22 cm compatible avec 45 inserts interchangeables sans outil (39 $ chacun), et évolutif vers les 6 Grands Formats grâce au kit d’extension.",
-    image: "/assets/lumieres/mini-ruche-duo.webp",
-    images: ["/assets/lumieres/mini-ruche-duo.webp"],
+    desc: "Le cœur évolutif de la Collection Orbéus : un anneau mural lumineux compact de 22 cm personnalisable en 9 couleurs PLA et LED RGBIC (solo ou duo de chevet), compatible avec 45 inserts interchangeables sans outil (39 $ chacun).",
+    image: "/assets/lumieres/m10-palette-rgb-split.webp",
+    images: [
+      "/assets/lumieres/m10-palette-rgb-split.webp",
+      "/assets/lumieres/m09-duo-tete-de-lit.webp",
+      "/assets/lumieres/mini-ruche-duo.webp"
+    ],
     status: "available",
     statusText: "Sur commande · Lot #1",
     price: "95 $",
-    wood: "PLA minéral mat · Alimentation 5 V USB cUL/CSA",
+    wood: "PLA couleur architectural (9 teintes) · LED 5 V RGBIC / Blanc cUL/CSA",
     dimensions: "Ø 22 cm × 4,5 cm · 45 inserts interchangeables (39 $)",
     mediums: "Bague à baïonnette sans outil, évolutif vers les 6 Grands Formats via le kit d’extension (159 $)"
   }
 ];
 
 export const craftCapabilities = [
+  { type: 'lumiere', name: 'Sculptures Lumineuses · Orbéus', icon: '✨', desc: 'Sculptures murales architecturales modulaires en PLA minéral mat avec rétroéclairage LED 12 V dissimulé (Grands Formats 60–70 cm et Anneau Mini 220 mm à 45 inserts).' },
   { type: 'ébénisterie', name: 'Ébénisterie & Mobilier Résine', icon: '🪵', desc: 'Conception et fabrication de tables rivières haut de gamme et objets de service en bois nobles (noyer, érable, cèdre) combinés à de la résine époxy.' },
   { type: 'bijoux', name: 'Bijoux en Bois & Résine', icon: '💎', desc: 'Façonnage de pièces d\'orfèvrerie brute, pendentifs, bagues et colliers alliant l\'essence naturelle du bois de rose à la transparence colorée de l\'époxy.' },
   { type: 'laser', name: 'Gravure & Découpe Laser 4\'x4\'', icon: '📐', desc: 'Marquage et découpe de précision grand format (jusqu\'à 4 pieds par 4 pieds) sur bois massif, acrylique et cuir pour enseignes, décors multicouches et logos.' },
