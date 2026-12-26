@@ -2375,7 +2375,7 @@ export default function App() {
                     badge: '⚡ Haute Tension',
                     title: 'Fractales 10 000V',
                     sub: 'Gravure électrique sur bois',
-                    img: '/assets/lichtenberg-real.webp'
+                    img: '/assets/lichtenberg-real.webp?v=2'
                   }
                 ].map((card) => (
                   <a
