@@ -34,7 +34,13 @@ import {
   History,
   Search,
   Sun,
-  Moon
+  Moon,
+  Home,
+  LayoutGrid,
+  List,
+  MessageCircle,
+  ShoppingBag,
+  X
 } from 'lucide-react';
 import {
   portfolioItems,
@@ -93,6 +99,8 @@ export default function App() {
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('accueil');
   const [confirmDialog, setConfirmDialog] = useState(null);
+  const [mobileGalleryView, setMobileGalleryView] = useState('grid');
+  const [mobileContactSheetOpen, setMobileContactSheetOpen] = useState(false);
 
   // Fetch live exchange rates (CAD -> USD, EUR) with fallback
   useEffect(() => {
@@ -2078,8 +2086,8 @@ export default function App() {
             id="nav-cart-btn"
             aria-label={`Ouvrir le panier (${cart.reduce((sum, i) => sum + i.quantity, 0)} articles)`}
           >
-            <span>🛒</span>
-            <span><span className="cart-label-text">Panier </span>({cart.reduce((sum, i) => sum + i.quantity, 0)})</span>
+            <ShoppingBag size={16} />
+            <span><span className="cart-label-text">Panier </span><span className="cart-count-num">({cart.reduce((sum, i) => sum + i.quantity, 0)})</span></span>
           </button>
           <a href="#devis" className="btn-cta-nav" id="nav-cta-btn">Créer un Devis</a>
           <div className="currency-dropdown-container">
@@ -2104,9 +2112,15 @@ export default function App() {
           aria-label="Toggle navigation menu"
           id="menu-toggle"
         >
-          <span style={{ display: 'block', width: '24px', height: '2px', backgroundColor: 'currentColor', marginBottom: '6px' }}></span>
-          <span style={{ display: 'block', width: '20px', height: '2px', backgroundColor: 'currentColor', marginBottom: '6px' }}></span>
-          <span style={{ display: 'block', width: '24px', height: '2px', backgroundColor: 'currentColor' }}></span>
+          {mobileMenuOpen ? (
+            <X size={22} />
+          ) : (
+            <>
+              <span style={{ display: 'block', width: '24px', height: '2px', backgroundColor: 'currentColor', marginBottom: '6px' }}></span>
+              <span style={{ display: 'block', width: '20px', height: '2px', backgroundColor: 'currentColor', marginBottom: '6px' }}></span>
+              <span style={{ display: 'block', width: '24px', height: '2px', backgroundColor: 'currentColor' }}></span>
+            </>
+          )}
         </button>
       </nav>
 
@@ -2127,12 +2141,12 @@ export default function App() {
               </h1>
               
               <p className="hero-description">
-                Mobilier en bois noble &amp; résine époxy, sculptures lumineuses Orbéus, bijoux uniques, laser 4'×4' et impression 3D — façonnés sur mesure au Québec.
+                Ébénisterie époxy, sculptures lumineuses Orbéus, bijoux en bois de rose et créations sur mesure — façonnés au Québec.
               </p>
               
               <div className="hero-ctas">
-                <a href="#portfolio" className="btn-primary">Découvrir le Portfolio</a>
-                <a href="#devis" className="btn-secondary">Projet sur Mesure</a>
+                <a href="#portfolio" className="btn-primary">Voir la galerie</a>
+                <a href="#devis" className="btn-secondary">Sur mesure</a>
               </div>
             </div>
 
@@ -2212,8 +2226,8 @@ export default function App() {
                 <span>Bois de rose, frêne &amp; noyer</span>
               </div>
               <div className="hero-stat-pill">
-                <strong>Atelier Complet</strong>
-                <span>Époxy, Laser 4'×4' &amp; 3D</span>
+                <strong>Laser &amp; 3D</strong>
+                <span>Fait au Québec</span>
               </div>
             </div>
           </div>
@@ -2291,45 +2305,79 @@ export default function App() {
 
           {(galleryFilter === 'lumiere' || galleryFilter === 'all') && (
             <div className="glass orbeus-cta-banner">
-              <span style={{ fontSize: '0.94rem', color: 'var(--text-primary)' }}>
-                Envie de tester les <strong>45 inserts</strong> dans le simulateur LED en direct ou comparer l’échelle Mini vs Grand Format ?
-              </span>
+              <div className="orbeus-banner-full">
+                <span style={{ fontSize: '0.94rem', color: 'var(--text-primary)' }}>
+                  Envie de tester les <strong>45 inserts</strong> dans le simulateur LED en direct ou comparer l’échelle Mini vs Grand Format ?
+                </span>
+                <a
+                  href="https://orbeus-boutique.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary"
+                  style={{ padding: '10px 20px', fontSize: '0.88rem' }}
+                >
+                  Ouvrir le Configurateur Orbéus →
+                </a>
+              </div>
               <a
                 href="https://orbeus-boutique.vercel.app/"
                 target="_blank"
                 rel="noreferrer"
-                className="btn-primary"
-                style={{ padding: '10px 20px', fontSize: '0.88rem' }}
+                className="orbeus-banner-compact"
               >
-                Ouvrir le Configurateur Orbéus →
+                <span>✨ Configurateur Orbéus · 45 inserts LED</span>
+                <ChevronRight size={17} style={{ flexShrink: 0 }} />
               </a>
             </div>
           )}
 
           {/* Search, In-Stock Quick Filter & Sort Toolbar (#3, #4) */}
           <div className="gallery-toolbar">
-            <div className="gallery-search-box">
-              <Search size={16} className="gallery-search-icon" />
-              <input
-                id="gallery-search"
-                name="gallerySearch"
-                type="text"
-                className="gallery-search-input"
-                placeholder="Rechercher une œuvre (bois de rose, émeraude, frêne, ambre...)"
-                value={gallerySearch}
-                onChange={(e) => setGallerySearch(e.target.value)}
-                aria-label="Rechercher dans la galerie"
-              />
-              {gallerySearch && (
+            <div className="gallery-toolbar-search-row">
+              <div className="gallery-search-box">
+                <Search size={16} className="gallery-search-icon" />
+                <input
+                  id="gallery-search"
+                  name="gallerySearch"
+                  type="text"
+                  className="gallery-search-input"
+                  placeholder="Rechercher une œuvre (bois de rose, émeraude, frêne, ambre...)"
+                  value={gallerySearch}
+                  onChange={(e) => setGallerySearch(e.target.value)}
+                  aria-label="Rechercher dans la galerie"
+                />
+                {gallerySearch && (
+                  <button
+                    type="button"
+                    className="gallery-search-clear"
+                    onClick={() => setGallerySearch('')}
+                    aria-label="Effacer la recherche"
+                  >
+                    &times;
+                  </button>
+                )}
+              </div>
+
+              <div className="gallery-view-toggle" role="group" aria-label="Disposition de la galerie">
                 <button
                   type="button"
-                  className="gallery-search-clear"
-                  onClick={() => setGallerySearch('')}
-                  aria-label="Effacer la recherche"
+                  className={`gallery-view-btn ${mobileGalleryView === 'grid' ? 'active' : ''}`}
+                  onClick={() => setMobileGalleryView('grid')}
+                  aria-label="Vue grille 2 colonnes"
+                  title="Grille"
                 >
-                  &times;
+                  <LayoutGrid size={16} />
                 </button>
-              )}
+                <button
+                  type="button"
+                  className={`gallery-view-btn ${mobileGalleryView === 'list' ? 'active' : ''}`}
+                  onClick={() => setMobileGalleryView('list')}
+                  aria-label="Vue large 1 colonne"
+                  title="Liste détaillée"
+                >
+                  <List size={16} />
+                </button>
+              </div>
             </div>
 
             <div className="gallery-toolbar-actions">
@@ -2339,10 +2387,13 @@ export default function App() {
                 onClick={() => setOnlyAvailableFilter(!onlyAvailableFilter)}
               >
                 <span className="status-dot available"></span>
-                <span>En stock uniquement ({visibleCreations.filter(i => i.status === 'available').length})</span>
+                <span className="stock-label-desktop">En stock uniquement ({visibleCreations.filter(i => i.status === 'available').length})</span>
+                <span className="stock-label-mobile">En stock ({visibleCreations.filter(i => i.status === 'available').length})</span>
               </button>
 
               <select
+                id="gallery-sort-select"
+                name="gallerySort"
                 className="gallery-sort-select"
                 value={gallerySort}
                 onChange={(e) => setGallerySort(e.target.value)}
@@ -2357,7 +2408,7 @@ export default function App() {
           </div>
 
           {/* Museum Gallery Grid (#9, #11) */}
-          <div className="gallery-grid" id="portfolio-grid">
+          <div className={`gallery-grid ${mobileGalleryView === 'grid' ? 'mobile-grid-2' : 'mobile-grid-1'}`} id="portfolio-grid">
             {displayedPortfolio.map((item, idx) => {
               const catalogNumber = String(idx + 1).padStart(2, '0');
               return (
@@ -2416,10 +2467,12 @@ export default function App() {
                             e.stopPropagation();
                             handleAddToCart(item);
                           }}
-                          className="btn-primary" 
+                          className="btn-primary art-card-mobile-quick-action" 
                           style={{ padding: '8px 16px', fontSize: '0.85rem', width: '100%', marginTop: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                         >
-                          <span>🛒</span> Ajouter au panier
+                          <ShoppingBag size={14} />
+                          <span className="quick-add-desktop">Ajouter au panier</span>
+                          <span className="quick-add-mobile">Ajouter</span>
                         </button>
                       ) : (
                         <button 
@@ -2427,7 +2480,7 @@ export default function App() {
                             e.stopPropagation();
                             openCustomBuilderForItem(item);
                           }}
-                          className="btn-secondary" 
+                          className="btn-secondary art-card-mobile-quick-action" 
                           style={{ padding: '8px 16px', fontSize: '0.85rem', width: '100%', marginTop: '5px' }}
                         >
                           Sur Mesure
@@ -2485,12 +2538,14 @@ export default function App() {
 
           <div className="pigments-grid">
             {craftCapabilities.map((item, idx) => (
-              <div key={idx} className="pigment-card glass" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '25px', textAlign: 'left', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', width: '60px', height: '60px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', marginBottom: '20px' }}>
+              <div key={idx} className="pigment-card glass capability-card">
+                <div className="capability-icon">
                   {item.icon}
                 </div>
-                <h3 className="pigment-name" style={{ fontSize: '1.2rem', marginBottom: '10px', fontWeight: '600' }}>{item.name}</h3>
-                <p className="pigment-desc" style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5', margin: 0 }}>{item.desc}</p>
+                <div className="capability-body">
+                  <h3 className="pigment-name">{item.name}</h3>
+                  <p className="pigment-desc">{item.desc}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -3349,7 +3404,7 @@ export default function App() {
           </div>
 
           <div className="devis-history-wrapper animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto' }}>
-              <div className="glass" style={{ padding: '30px', borderRadius: '24px', marginBottom: '30px' }}>
+              <div className="glass history-controls-box">
                 <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ flex: '1 1 220px', minWidth: 0, position: 'relative' }}>
                     <input 
@@ -3365,7 +3420,7 @@ export default function App() {
                     <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)', pointerEvents: 'none' }}>🔍</span>
                   </div>
                   
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <div className="history-filter-strip" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {[
                       { id: 'all', label: 'Toutes les créations' },
                       { id: 'board', label: '🍳 Planches' },
@@ -5281,7 +5336,7 @@ export default function App() {
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <div className="modal-purchase-actions">
                     {selectedItemDetails.status === 'available' && !selectedItemDetails.price.toLowerCase().includes('demande') ? (
                       <>
                         <button 
@@ -5290,11 +5345,11 @@ export default function App() {
                             handleAddToCart(selectedItemDetails);
                             handleCloseItemDetails();
                           }} 
-                          className="btn-secondary" 
-                          style={{ flex: 1.1, padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', borderColor: 'rgba(176, 84, 156, 0.45)' }}
+                          className="btn-secondary modal-btn-cart"
                         >
-                          <span>🛒</span>
-                          <span>Ajouter au panier</span>
+                          <ShoppingBag size={15} />
+                          <span className="modal-cart-desktop-label">Ajouter au panier</span>
+                          <span className="modal-cart-mobile-label">Panier</span>
                         </button>
                         <button 
                           type="button" 
@@ -5303,8 +5358,7 @@ export default function App() {
                             handleCloseItemDetails();
                             handleStartCheckout(item);
                           }} 
-                          className="btn-primary" 
-                          style={{ flex: 1.3, padding: '12px' }}
+                          className="btn-primary modal-btn-buy"
                         >
                           Acheter maintenant
                         </button>
@@ -5314,8 +5368,7 @@ export default function App() {
                         <button 
                           type="button" 
                           onClick={handleCloseItemDetails} 
-                          className="btn-secondary" 
-                          style={{ flex: 0.8, padding: '12px' }}
+                          className="btn-secondary modal-btn-cart"
                         >
                           Fermer
                         </button>
@@ -5326,8 +5379,7 @@ export default function App() {
                             handleCloseItemDetails();
                             openCustomBuilderForItem(item);
                           }} 
-                          className="btn-primary" 
-                          style={{ flex: 1.6, padding: '12px' }}
+                          className="btn-primary modal-btn-buy"
                         >
                           Commander sur mesure
                         </button>
@@ -5859,6 +5911,166 @@ export default function App() {
               >
                 Supprimer
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE BOTTOM TAB BAR */}
+      <nav className="mobile-bottom-bar no-print" aria-label="Navigation mobile">
+        <a
+          href="#accueil"
+          className={`mobile-tab-item ${activeSection === 'accueil' && !mobileContactSheetOpen ? 'active' : ''}`}
+          onClick={() => setMobileContactSheetOpen(false)}
+        >
+          <Home size={19} />
+          <span>Accueil</span>
+        </a>
+        <a
+          href="#portfolio"
+          className={`mobile-tab-item ${activeSection === 'portfolio' && !mobileContactSheetOpen ? 'active' : ''}`}
+          onClick={() => setMobileContactSheetOpen(false)}
+        >
+          <LayoutGrid size={19} />
+          <span>Galerie</span>
+        </a>
+        <a
+          href="#devis"
+          className={`mobile-tab-item ${activeSection === 'devis' && !mobileContactSheetOpen ? 'active' : ''}`}
+          onClick={() => setMobileContactSheetOpen(false)}
+        >
+          <Sparkles size={19} />
+          <span>Sur mesure</span>
+        </a>
+        <button
+          type="button"
+          className={`mobile-tab-item ${mobileContactSheetOpen || activeSection === 'contact' ? 'active' : ''}`}
+          onClick={() => setMobileContactSheetOpen(true)}
+        >
+          <MessageCircle size={19} />
+          <span>Contact</span>
+        </button>
+      </nav>
+
+      {/* MOBILE QUICK CONTACT BOTTOM SHEET */}
+      {mobileContactSheetOpen && (
+        <div
+          className="mobile-sheet-overlay"
+          onClick={() => setMobileContactSheetOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Contacter l'atelier"
+        >
+          <div className="mobile-sheet-card" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-sheet-handle" aria-hidden="true" />
+            <div className="mobile-sheet-header">
+              <div>
+                <h3>Contacter Evan Patruno Art</h3>
+                <p>Réponse rapide — atelier Saint-Jean-sur-Richelieu</p>
+              </div>
+              <button
+                type="button"
+                className="checkout-close"
+                onClick={() => setMobileContactSheetOpen(false)}
+                aria-label="Fermer"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className="mobile-sheet-actions">
+              <button
+                type="button"
+                className="mobile-sheet-action-row"
+                onClick={() => {
+                  setMobileContactSheetOpen(false);
+                  handleOpenChatbot();
+                }}
+              >
+                <span className="mobile-sheet-icon" style={{ background: 'linear-gradient(135deg, #873276, #b0549c)' }}>
+                  <Sparkles size={18} />
+                </span>
+                <span className="mobile-sheet-text">
+                  <strong>Assistant Virtuel</strong>
+                  <small>Estimer votre projet en 30 secondes</small>
+                </span>
+                <ChevronRight size={17} />
+              </button>
+              <a
+                href="https://wa.me/15145673249"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mobile-sheet-action-row"
+                onClick={() => setMobileContactSheetOpen(false)}
+              >
+                <span className="mobile-sheet-icon" style={{ background: '#16a34a' }}>
+                  <MessageCircle size={18} />
+                </span>
+                <span className="mobile-sheet-text">
+                  <strong>WhatsApp</strong>
+                  <small>Discussion directe</small>
+                </span>
+                <ChevronRight size={17} />
+              </a>
+              <a
+                href="https://m.me/evanpatruno.EP"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mobile-sheet-action-row"
+                onClick={() => setMobileContactSheetOpen(false)}
+              >
+                <span className="mobile-sheet-icon" style={{ background: '#0084ff' }}>
+                  <Send size={18} />
+                </span>
+                <span className="mobile-sheet-text">
+                  <strong>Messenger</strong>
+                  <small>Facebook @evanpatruno.EP</small>
+                </span>
+                <ChevronRight size={17} />
+              </a>
+              <a
+                href="https://ig.me/m/evanpatruno.art"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mobile-sheet-action-row"
+                onClick={() => setMobileContactSheetOpen(false)}
+              >
+                <span className="mobile-sheet-icon" style={{ background: 'linear-gradient(45deg, #f09433, #dc2743, #bc1888)' }}>
+                  <Instagram size={18} />
+                </span>
+                <span className="mobile-sheet-text">
+                  <strong>Instagram</strong>
+                  <small>@evanpatruno.art</small>
+                </span>
+                <ChevronRight size={17} />
+              </a>
+              <a
+                href="tel:5145673249"
+                className="mobile-sheet-action-row"
+                onClick={() => setMobileContactSheetOpen(false)}
+              >
+                <span className="mobile-sheet-icon" style={{ background: '#873276' }}>
+                  <Phone size={18} />
+                </span>
+                <span className="mobile-sheet-text">
+                  <strong>Appeler l'atelier</strong>
+                  <small>514-567-3249</small>
+                </span>
+                <ChevronRight size={17} />
+              </a>
+              <a
+                href="#contact"
+                className="mobile-sheet-action-row"
+                onClick={() => setMobileContactSheetOpen(false)}
+              >
+                <span className="mobile-sheet-icon" style={{ background: 'rgba(212, 175, 55, 0.2)', color: '#f3e5ab' }}>
+                  <Mail size={18} />
+                </span>
+                <span className="mobile-sheet-text">
+                  <strong>Formulaire de contact</strong>
+                  <small>info@evanpatruno.ca</small>
+                </span>
+                <ChevronRight size={17} />
+              </a>
             </div>
           </div>
         </div>
