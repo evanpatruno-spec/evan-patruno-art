@@ -94,7 +94,7 @@ export default function App() {
 
   // Fetch live exchange rates (CAD -> USD, EUR) with fallback
   useEffect(() => {
-    fetch('https://api.frankfurter.app/latest?from=CAD&to=USD,EUR')
+    fetch('https://api.frankfurter.dev/v1/latest?base=CAD&symbols=USD,EUR')
       .then((res) => res.ok ? res.json() : null)
       .then((data) => {
         if (data?.rates?.USD && data?.rates?.EUR) {
@@ -2053,7 +2053,7 @@ export default function App() {
               </h1>
               
               <p className="hero-description">
-                Ébénisterie d'art, bijoux en bois de rose &amp; résine époxy, gravure laser grand format (4'x4'), toiles Fluid Art, bracelets Kumihimo, impression 3D (Bambu P1S) &amp; imagerie drone (DJI). Façonner la matière et la technologie sous toutes leurs formes pour donner vie à vos projets personnalisés.
+                Ébénisterie d'art, sculptures lumineuses murales (Collection Orbéus), bijoux en bois de rose &amp; résine époxy, gravure laser grand format (4'x4'), toiles Fluid Art, bracelets Kumihimo, impression 3D (Bambu P1S) &amp; imagerie drone (DJI). Façonner la matière et la technologie sous toutes leurs formes pour donner vie à vos projets personnalisés.
               </p>
               
               <div className="hero-ctas">
@@ -2079,6 +2079,14 @@ export default function App() {
 
             <div className="hero-showcase-grid">
               {[
+                {
+                  cat: 'lumiere',
+                  badge: '✨ Collection Orbéus',
+                  title: 'Sculptures Lumineuses',
+                  sub: 'Grands Formats 60–70 cm & Mini LED',
+                  img: '/assets/lumieres/gf-saturne-01-salon.webp',
+                  featured: true
+                },
                 {
                   cat: 'table',
                   badge: '🪵 Mobilier & Époxy',
@@ -2112,6 +2120,7 @@ export default function App() {
                   key={card.cat}
                   href="#portfolio"
                   className="hero-showcase-card"
+                  style={card.featured ? { gridColumn: '1 / -1', aspectRatio: '16 / 7' } : undefined}
                   onClick={() => setGalleryFilter(card.cat)}
                 >
                   <img src={card.img} alt={card.title} className="hero-showcase-img" width="400" height="300" decoding="async" />
@@ -2147,6 +2156,14 @@ export default function App() {
             >
               <span>Tout voir</span>
               <span className="filter-count-pill">{visibleCreations.length}</span>
+            </button>
+            <button 
+              className={`filter-btn ${galleryFilter === 'lumiere' ? 'active' : ''}`}
+              onClick={() => setGalleryFilter('lumiere')}
+              id="filter-lumiere"
+            >
+              <span>✨ Sculptures Lumineuses</span>
+              <span className="filter-count-pill">{visibleCreations.filter(i => i.category === 'lumiere').length}</span>
             </button>
             <button 
               className={`filter-btn ${galleryFilter === 'table' ? 'active' : ''}`}
@@ -2189,6 +2206,36 @@ export default function App() {
               <span className="filter-count-pill">{visibleCreations.filter(i => i.status === 'sold').length}</span>
             </button>
           </div>
+
+          {(galleryFilter === 'lumiere' || galleryFilter === 'all') && (
+            <div
+              className="glass"
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+                padding: '16px 22px',
+                borderRadius: '16px',
+                marginBottom: '20px',
+                border: '1px solid rgba(230, 185, 67, 0.3)',
+              }}
+            >
+              <span style={{ fontSize: '0.94rem', color: 'var(--text-main)' }}>
+                Envie de tester les <strong>45 inserts</strong> dans le simulateur LED en direct ou comparer l’échelle Mini vs Grand Format ?
+              </span>
+              <a
+                href="https://orbeus-boutique.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary"
+                style={{ padding: '10px 20px', fontSize: '0.88rem', whiteSpace: 'nowrap' }}
+              >
+                Ouvrir le Configurateur Orbéus →
+              </a>
+            </div>
+          )}
 
           {/* Search, In-Stock Quick Filter & Sort Toolbar (#3, #4) */}
           <div className="gallery-toolbar">
@@ -2391,10 +2438,10 @@ export default function App() {
 
           <div className="care-guide-container">
             {[
-              { title: '🪵 Mobilier en Bois & Époxy', emoji: '🪵', content: 'Nettoyage doux avec un chiffon microfibre humide. Évitez les produits abrasifs, protégez de la lumière directe prolongée du soleil et utilisez des sous-plats pour les objets chauds. Appliquez une huile protectrice (Rubio/Osmo) tous les 1 à 2 ans sur la partie bois.' },
-              { title: '🎨 Toiles & Peintures Acryliques', emoji: '🎨', content: 'Dépoussiérez uniquement avec un plumeau doux ou un pinceau sec et propre. Évitez l\'eau ou les chiffons humides sur la couche picturale. Conservez vos toiles à l\'abri de l\'humidité extrême et de l\'exposition directe au soleil.' },
-              { title: '💎 Bijoux Résine & Bracelets Kumihimo', emoji: '💎', content: 'Évitez de vaporiser du parfum ou d\'appliquer des crèmes directement sur le bijou. Retirez vos bijoux et bracelets Kumihimo avant la douche, la piscine ou le sport pour préserver l\'éclat des fibres tressées et de la résine.' },
-              { title: '⚙️ Impression 3D (PLA / PETG)', emoji: '⚙️', content: 'Les pièces imprimées en 3D (Bambu P1S) ne doivent pas être exposées à des températures supérieures à 50°C (comme dans une voiture en été) sous peine de ramollissement et déformation. Nettoyez à l\'eau tiède savonneuse.' }
+              { title: 'Mobilier en Bois & Époxy', emoji: '🪵', content: 'Nettoyage doux avec un chiffon microfibre humide. Évitez les produits abrasifs, protégez de la lumière directe prolongée du soleil et utilisez des sous-plats pour les objets chauds. Appliquez une huile protectrice (Rubio/Osmo) tous les 1 à 2 ans sur la partie bois.' },
+              { title: 'Toiles & Peintures Acryliques', emoji: '🎨', content: 'Dépoussiérez uniquement avec un plumeau doux ou un pinceau sec et propre. Évitez l\'eau ou les chiffons humides sur la couche picturale. Conservez vos toiles à l\'abri de l\'humidité extrême et de l\'exposition directe au soleil.' },
+              { title: 'Bijoux Résine & Bracelets Kumihimo', emoji: '💎', content: 'Évitez de vaporiser du parfum ou d\'appliquer des crèmes directement sur le bijou. Retirez vos bijoux et bracelets Kumihimo avant la douche, la piscine ou le sport pour préserver l\'éclat des fibres tressées et de la résine.' },
+              { title: 'Impression 3D (PLA / PETG)', emoji: '⚙️', content: 'Les pièces imprimées en 3D (Bambu P1S) ne doivent pas être exposées à des températures supérieures à 50°C (comme dans une voiture en été) sous peine de ramollissement et déformation. Nettoyez à l\'eau tiède savonneuse.' }
             ].map((item, idx) => (
               <div key={idx} className={`care-accordion-item glass ${activeAccordion === idx ? 'active' : ''}`}>
                 <button 
