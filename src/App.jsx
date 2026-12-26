@@ -2323,7 +2323,6 @@ export default function App() {
                             </button>
                           ))}
                         </div>
-                        <span className="hero-showcase-badge">{currentSlide.badge}</span>
                       </div>
                       <div className="hero-featured-bottom">
                         <div className="hero-showcase-text">
@@ -2386,8 +2385,7 @@ export default function App() {
                     onClick={() => setGalleryFilter(card.cat)}
                   >
                     <img src={card.img} alt={card.title} className="hero-showcase-img" width="400" height="300" decoding="async" />
-                    <div className="hero-showcase-overlay">
-                      <span className="hero-showcase-badge">{card.badge}</span>
+                    <div className="hero-showcase-overlay hero-showcase-overlay-clean">
                       <div className="hero-showcase-text">
                         <strong>{card.title}</strong>
                         <span>{card.sub}</span>
@@ -2643,7 +2641,6 @@ export default function App() {
                 >
                   <div className="art-image-wrapper">
                     <span className={`art-badge ${item.category}`}>{item.category === 'lumiere' ? 'Orbéus' : item.categoryName}</span>
-                    <span className="museum-catalog-pill">PIÈCE #{catalogNumber}</span>
                     {blacklightMode && (
                       <span className="uv-glow-tag">✨ Éclat UV &amp; Rétroéclairage LED</span>
                     )}

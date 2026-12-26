@@ -690,6 +690,10 @@ section {
   justify-content: space-between;
 }
 
+.hero-showcase-overlay-clean {
+  justify-content: flex-end;
+}
+
 .hero-showcase-badge {
   align-self: flex-start;
   padding: 4px 10px;
@@ -5380,7 +5384,11 @@ body.blacklight-mode .btn-cta-nav:hover {
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   }
 
-  .hero-showcase-badge {
+  .hero-showcase-overlay-clean {
+  justify-content: flex-end;
+}
+
+.hero-showcase-badge {
     background: rgba(14, 3, 12, 0.58);
     border: none;
     padding: 3px 9px;
@@ -5767,13 +5775,7 @@ body.blacklight-mode .btn-cta-nav:hover {
   }
 
   .gallery-grid.mobile-grid-2 .art-badge {
-    top: 8px;
-    left: 8px;
-    right: auto;
-    padding: 3px 7px;
-    font-size: 0.6rem;
-    max-width: calc(100% - 16px);
-    border-radius: 6px;
+    display: none;
   }
 
   .gallery-grid.mobile-grid-2 .art-info {
@@ -5866,6 +5868,10 @@ body.blacklight-mode .btn-cta-nav:hover {
     border: none;
     margin-bottom: auto;
     border-radius: 9px;
+  }
+
+  #materials .capability-card:has(.capability-photo) .capability-icon {
+    display: none;
   }
 
   #materials .capability-body {
