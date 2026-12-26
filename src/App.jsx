@@ -719,7 +719,7 @@ export default function App() {
       bar.id = 'ep-reading-progress';
       document.body.prepend(bar);
     }
-    const sectionIds = ['accueil', 'portfolio', 'devis', 'historique', 'atelier', 'contact'];
+    const sectionIds = ['accueil', 'portfolio', 'historique', 'atelier', 'contact'];
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolled((prev) => (prev ? y > 35 : y > 80));
@@ -1115,11 +1115,12 @@ export default function App() {
       return;
     }
     if (builderMap[type]) {
-      setProjectData(prev => ({ ...prev, type: builderMap[type] }));
-      setBuilderStep(2);
-      setBuilderSubmitted(false);
-      document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth' });
-      showToast(`✨ Configurateur pré-rempli : ${builderMap[type]}`);
+      setContactData(prev => ({
+        ...prev,
+        subject: `Demande : ${builderMap[type]}`
+      }));
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      showToast(`✉️ Formulaire pré-rempli : ${builderMap[type]}`);
     }
   };
 
@@ -1283,20 +1284,12 @@ export default function App() {
   });
 
   const openCustomBuilderForItem = (item) => {
-    const typeMap = {
-      table: 'Table rivière',
-      jewelry: 'Bijou en bois/époxy',
-      lichtenberg: 'Fractale de Lichtenberg',
-      laser: 'Découpe & Gravure laser'
-    };
-    setProjectData(prev => ({
+    setContactData(prev => ({
       ...prev,
-      type: typeMap[item.category] || 'Table rivière',
-      notes: `Inspiré par l'œuvre : "${item.title}"`
+      subject: `Demande inspirée par : ${item.title}`
     }));
-    setBuilderStep(2);
-    setBuilderSubmitted(false);
-    document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    showToast(`✉️ Sujet pré-rempli pour « ${item.title} »`);
   };
 
   const handleSelectPreset = (preset, dims) => {
@@ -2164,7 +2157,6 @@ export default function App() {
         <ul className={`nav-links ${mobileMenuOpen ? 'mobile-open' : ''}`}>
           <li><a href="#accueil" className={`nav-link ${activeSection === 'accueil' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Accueil</a></li>
           <li><a href="#portfolio" className={`nav-link ${activeSection === 'portfolio' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Portfolio</a></li>
-          <li><a href="#devis" className={`nav-link ${activeSection === 'devis' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Projet sur Mesure</a></li>
           <li><a href="#historique" className={`nav-link ${activeSection === 'historique' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Historique</a></li>
           <li><a href="#atelier" className={`nav-link ${activeSection === 'atelier' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>L'Atelier</a></li>
           <li><a href="#contact" className={`nav-link ${activeSection === 'contact' ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>Contact</a></li>
@@ -2182,7 +2174,7 @@ export default function App() {
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
             </select>
-            <a href="#devis" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>Créer un Devis</a>
+            <a href="#contact" className="btn-primary" onClick={() => setMobileMenuOpen(false)}>Me contacter</a>
           </li>
         </ul>
 
@@ -2221,7 +2213,7 @@ export default function App() {
             <ShoppingBag size={16} />
             <span><span className="cart-label-text">Panier </span><span className="cart-count-num">({cart.reduce((sum, i) => sum + i.quantity, 0)})</span></span>
           </button>
-          <a href="#devis" className="btn-cta-nav" id="nav-cta-btn">Créer un Devis</a>
+          <a href="#contact" className="btn-cta-nav" id="nav-cta-btn">Me contacter</a>
           <div className="currency-dropdown-container">
             <select 
               id="desktop-currency-select"
@@ -2278,7 +2270,7 @@ export default function App() {
               
               <div className="hero-ctas">
                 <a href="#portfolio" className="btn-primary">Voir la galerie</a>
-                <a href="#devis" className="btn-secondary">Sur mesure</a>
+                <a href="#contact" className="btn-secondary">Me contacter</a>
               </div>
             </div>
 
@@ -2922,782 +2914,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* CUSTOM INQUIRY BUILDER */}
-        <section id="devis" className="scroll-reveal" style={{ borderBottom: '1px solid var(--border-color)' }}>
-          <div className="section-header">
-            <span className="editorial-catalog-tag">N° 03 — ATELIER DE CONCEPTION SUR MESURE</span>
-            <h2 className="section-title">Créez votre Projet Personnalisé</h2>
-            <p className="section-subtitle">
-              Vous avez une idée précise ? Utilisez notre configurateur interactif pour définir vos besoins et recevoir une proposition sur mesure.
-            </p>
-          </div>
-
-          <div className="builder-card glass" id="custom-builder-container">
-            <div className="builder-header">
-              <span className="builder-title-step">
-                {builderStep === 1 && "Étape 1 : Type de création"}
-                {builderStep === 2 && "Étape 2 : Matériaux & Design"}
-                {builderStep === 3 && "Étape 3 : Dimensions & Détails"}
-                {builderStep === 4 && "Étape 4 : Vos Coordonnées"}
-              </span>
-              
-              <div className="builder-steps">
-                <span className={`builder-step-dot ${builderStep === 1 ? 'active' : builderStep > 1 ? 'completed' : ''}`} id="step-dot-1">1</span>
-                <span className={`builder-step-dot ${builderStep === 2 ? 'active' : builderStep > 2 ? 'completed' : ''}`} id="step-dot-2">2</span>
-                <span className={`builder-step-dot ${builderStep === 3 ? 'active' : builderStep > 3 ? 'completed' : ''}`} id="step-dot-3">3</span>
-                <span className={`builder-step-dot ${builderStep === 4 ? 'active' : builderStep > 4 ? 'completed' : ''}`} id="step-dot-4">4</span>
-              </div>
-            </div>
-
-            <div className="builder-content">
-              {!builderSubmitted ? (
-                <>
-                  {/* Step 1: Project Type */}
-                  {builderStep === 1 && (
-                    <div className="choices-grid" id="builder-step-1">
-                      <div 
-                        className={`choice-card ${projectData.type === 'Table rivière' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Table rivière')}
-                        id="choice-table"
-                      >
-                        <div className="choice-icon"><Hammer size={24} /></div>
-                        <span className="choice-title">Table rivière</span>
-                        <span className="choice-desc">Mobilier haut de gamme en bois massif & résine</span>
-                      </div>
-
-                      <div 
-                        className={`choice-card ${projectData.type === 'Planche de présentation' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Planche de présentation')}
-                        id="choice-presentation-board"
-                      >
-                        <div className="choice-icon"><ChefHat size={24} /></div>
-                        <span className="choice-title">Planche de présentation</span>
-                        <span className="choice-desc">Planches à découper, de service &amp; charcuterie en bois et époxy</span>
-                      </div>
-
-                      <div 
-                        className={`choice-card ${projectData.type === 'Bijou en bois/époxy' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Bijou en bois/époxy')}
-                        id="choice-jewelry"
-                      >
-                        <div className="choice-icon"><Gem size={24} /></div>
-                        <span className="choice-title">Bijoux artisanaux</span>
-                        <span className="choice-desc">Colliers, pendentifs et bagues uniques</span>
-                      </div>
-
-                      <div 
-                        className={`choice-card ${projectData.type === 'Fractale de Lichtenberg' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Fractale de Lichtenberg')}
-                        id="choice-lichtenberg"
-                      >
-                        <div className="choice-icon"><Zap size={24} /></div>
-                        <span className="choice-title">Art Lichtenberg</span>
-                        <span className="choice-desc">Brûlures électriques haute tension</span>
-                      </div>
-
-                      <div 
-                        className={`choice-card ${projectData.type === 'Découpe & Gravure laser' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Découpe & Gravure laser')}
-                        id="choice-laser"
-                      >
-                        <div className="choice-icon"><Scissors size={24} /></div>
-                        <span className="choice-title">Gravure Laser 4'x4'</span>
-                        <span className="choice-desc">Découpes et gravures grand format</span>
-                      </div>
-
-                      <div 
-                        className={`choice-card ${projectData.type === 'Impression 3D' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Impression 3D')}
-                        id="choice-print3d"
-                      >
-                        <div className="choice-icon"><Printer size={24} /></div>
-                        <span className="choice-title">Impression 3D</span>
-                        <span className="choice-desc">Pièces multi-couleurs Bambu P1S</span>
-                      </div>
-
-                      <div 
-                        className={`choice-card ${projectData.type === 'Bracelet Kumihimo' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Bracelet Kumihimo')}
-                        id="choice-kumihimo"
-                      >
-                        <div className="choice-icon"><Sparkles size={24} /></div>
-                        <span className="choice-title">Bracelet Kumihimo</span>
-                        <span className="choice-desc">Tissage traditionnel fait main</span>
-                      </div>
-
-                      <div 
-                        className={`choice-card ${projectData.type === 'Photo/Vidéo Drone' ? 'selected' : ''}`}
-                        onClick={() => selectProjectType('Photo/Vidéo Drone')}
-                        id="choice-drone"
-                      >
-                        <div className="choice-icon"><Camera size={24} /></div>
-                        <span className="choice-title">Imagerie Drone</span>
-                        <span className="choice-desc">Photos/Vidéos 4K DJI Mini 3 Pro</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Step 2: Custom options based on project type */}
-                  {builderStep === 2 && (
-                    <div className="choices-grid" id="builder-step-2">
-                      {/* For Wood & Resin projects (Tables, Boards, Jewelry, Lichtenberg, Laser) */}
-                      {['Table rivière', 'Planche de présentation', 'Bijou en bois/époxy', 'Fractale de Lichtenberg', 'Découpe & Gravure laser'].includes(projectData.type) && (
-                        <>
-                          {(() => {
-                            const slabClass = getWoodSlabClass(projectData.wood);
-                            const river = getEpoxyRiverPalette(projectData.epoxy);
-                            return (
-                              <div className="live-material-preview" style={{ gridColumn: '1 / -1' }}>
-                                <div className={`live-preview-slab-box ${slabClass}`}>
-                                  {!river.none && (
-                                    <svg
-                                      viewBox="0 0 300 92"
-                                      preserveAspectRatio="none"
-                                      className="live-epoxy-river-svg"
-                                      style={{ '--river-glow': river.glow }}
-                                      aria-hidden="true"
-                                    >
-                                      <defs>
-                                        <linearGradient id="epRiverGrad" x1="0" y1="0" x2="1" y2="1">
-                                          <stop offset="0%" stopColor={river.c1} />
-                                          <stop offset="52%" stopColor={river.c2} />
-                                          <stop offset="100%" stopColor={river.c1} />
-                                        </linearGradient>
-                                      </defs>
-                                      <path
-                                        d="M112,0 C138,24 98,50 124,74 C132,82 118,88 114,92 L188,92 C172,72 206,46 180,22 C170,12 182,4 186,0 Z"
-                                        fill="url(#epRiverGrad)"
-                                      />
-                                      <path
-                                        d="M132,0 C152,26 118,52 142,76 L154,76 C134,52 164,26 146,0 Z"
-                                        fill="rgba(255,255,255,0.24)"
-                                        className="live-river-shimmer"
-                                      />
-                                    </svg>
-                                  )}
-                                </div>
-                                <div className="live-preview-caption">
-                                  <span className="live-preview-tag">Aperçu en direct</span>
-                                  <strong>
-                                    {(projectData.wood || 'Noyer noir').split('(')[0].trim()} ×{' '}
-                                    {river.none ? 'Bois massif pur' : (projectData.epoxy || 'Turquoise Caraïbes').split('(')[0].trim()}
-                                  </strong>
-                                  {projectData.legs && <small>Piétement : {projectData.legs}</small>}
-                                </div>
-                              </div>
-                            );
-                          })()}
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
-                            <label htmlFor="wood-select">1. Essence de bois privilégiée (Nuancier Tactile)</label>
-                            <div className="material-swatches-grid">
-                              {[
-                                { value: "Bois de rose (Précieux, nuances chaudes & sombres)", name: "Bois de Rose", note: "Précieux, spécial bijoux", swatchClass: "swatch-cherry" },
-                                { value: "Noyer noir (Foncé, grain riche)", name: "Noyer Noir", note: "Foncé, grain riche", swatchClass: "swatch-walnut" },
-                                { value: "Érable (Clair, très robuste)", name: "Érable Madré", note: "Clair, très robuste", swatchClass: "swatch-maple" },
-                                { value: "Cèdre (Chaud, excellent parfum, résistant)", name: "Cèdre Rouge", note: "Chaud & aromatique", swatchClass: "swatch-cedar" },
-                                { value: "Cerisier (Ambré, grain fin)", name: "Cerisier", note: "Ambré, grain fin", swatchClass: "swatch-cherry" },
-                                { value: "Autre / Je ne sais pas encore", name: "À conseiller", note: "Selon votre décor", swatchClass: "swatch-custom-wood" }
-                              ].map((w) => (
-                                <button
-                                  type="button"
-                                  key={w.value}
-                                  className={`swatch-pill-card ${projectData.wood === w.value ? 'active' : ''}`}
-                                  onClick={() => setProjectData(prev => ({ ...prev, wood: w.value }))}
-                                >
-                                  <span className={`swatch-circle ${w.swatchClass}`}></span>
-                                  <span className="swatch-text">
-                                    <strong>{w.name}</strong>
-                                    <small>{w.note}</small>
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                            <select 
-                              id="wood-select"
-                              className="builder-select" 
-                              value={projectData.wood}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, wood: e.target.value }))}
-                              style={{ marginTop: '10px' }}
-                            >
-                              <option value="">Ou sélectionnez dans la liste...</option>
-                              <option value="Bois de rose (Précieux, nuances chaudes & sombres)">Bois de rose (Précieux, nuances chaudes & sombres)</option>
-                              <option value="Noyer noir (Foncé, grain riche)">Noyer noir (Foncé, grain riche)</option>
-                              <option value="Érable (Clair, très robuste)">Érable (Clair, très robuste)</option>
-                              <option value="Cèdre (Chaud, excellent parfum, résistant)">Cèdre (Chaud, excellent parfum)</option>
-                              <option value="Cerisier (Ambré, grain fin)">Cerisier (Ambré, grain fin)</option>
-                              <option value="Autre / Je ne sais pas encore">Autre / Pas de préférence</option>
-                            </select>
-                          </div>
-
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1', marginTop: '12px' }}>
-                            <label htmlFor="epoxy-select">2. Pigments de Résine Époxy &amp; Finition</label>
-                            <div className="material-swatches-grid epoxy-swatches-grid">
-                              {[
-                                { value: "Bleu Abysse Translucide", name: "Bleu Abysse", note: "Translucide profond", swatchClass: "pigment-abyss" },
-                                { value: "Turquoise Caraïbes Cristallin", name: "Turquoise", note: "Lagon cristallin", swatchClass: "pigment-turquoise" },
-                                { value: "Vert Émeraude Nacré (Pigments Métalliques)", name: "Vert Émeraude", note: "Nacré métallique", swatchClass: "pigment-emerald" },
-                                { value: "Noir Fumé Translucide (Look Moderne)", name: "Noir Fumé", note: "Moderne & sobre", swatchClass: "pigment-smoke" },
-                                { value: "Doré / Cuivré Métallique Scintillant", name: "Or 24K & Cuivre", note: "Éclat précieux", swatchClass: "pigment-gold" },
-                                { value: "Améthyste Violet Translucide", name: "Améthyste", note: "Violet cosmique", swatchClass: "pigment-amethyst" },
-                                { value: "Rouge Lave & Bronze Nacré", name: "Rouge Lave", note: "Magma & bronze", swatchClass: "pigment-lava" },
-                                { value: "Résine Transparente Limpide (Fini Verre)", name: "Cristal Pur", note: "Effet verre limpide", swatchClass: "pigment-crystal" }
-                              ].map((p) => (
-                                <button
-                                  type="button"
-                                  key={p.value}
-                                  className={`swatch-pill-card ${projectData.epoxy === p.value ? 'active' : ''}`}
-                                  onClick={() => setProjectData(prev => ({ ...prev, epoxy: p.value }))}
-                                >
-                                  <span className={`swatch-circle ${p.swatchClass}`}></span>
-                                  <span className="swatch-text">
-                                    <strong>{p.name}</strong>
-                                    <small>{p.note}</small>
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                            <select 
-                              id="epoxy-select" 
-                              className="builder-select"
-                              value={projectData.epoxy}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, epoxy: e.target.value }))}
-                              style={{ marginTop: '10px' }}
-                            >
-                              <option value="">Toutes les nuances &amp; options...</option>
-                              <option value="Bleu Abysse Translucide">🌊 Bleu Abysse Translucide</option>
-                              <option value="Bleu Océan &amp; Vagues Blanches (Effet Mer)">🌊 Bleu Océan &amp; Vagues Blanches (Effet Mer)</option>
-                              <option value="Turquoise Caraïbes Cristallin">🏝️ Turquoise Caraïbes Cristallin</option>
-                              <option value="Vert Émeraude Nacré (Pigments Métalliques)">🍃 Vert Émeraude Nacré (Pigments Métalliques)</option>
-                              <option value="Noir Fumé Translucide (Look Moderne)">🌑 Noir Fumé Translucide (Look Moderne)</option>
-                              <option value="Noir Onyx Opaque (Contraste Saisissant)">⚫ Noir Onyx Opaque (Contraste Saisissant)</option>
-                              <option value="Doré / Cuivré Métallique Scintillant">✨ Doré / Cuivré Métallique Scintillant</option>
-                              <option value="Rouge Lave &amp; Bronze Nacré">🔥 Rouge Lave &amp; Bronze Nacré</option>
-                              <option value="Améthyste Violet Translucide">🔮 Améthyste Violet Translucide</option>
-                              <option value="Résine Transparente Limpide (Fini Verre)">💎 Résine Transparente Limpide (Fini Verre)</option>
-                              <option value="Couleur Personnalisée sur Mesure">🎨 Autre couleur sur mesure (à spécifier)</option>
-                              <option value="Pas d'époxy (Bois brut ou gravure seule)">🪵 Sans résine / Fini naturel (Bois brut)</option>
-                            </select>
-                          </div>
-                        </>
-                      )}
-
-                      {/* For 3D Printing projects */}
-                      {projectData.type === 'Impression 3D' && (
-                        <>
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
-                            <label htmlFor="filament-select">Matériau / Filament d'Impression</label>
-                            <select 
-                              id="filament-select"
-                              className="builder-select" 
-                              value={projectData.wood}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, wood: e.target.value }))}
-                            >
-                              <option value="">Sélectionnez un matériau...</option>
-                              <option value="PLA (Standard, biodégradable, grand choix de couleurs)">PLA (Standard, excellent fini)</option>
-                              <option value="PETG (Résistant aux intempéries et chocs)">PETG (Robuste, extérieur)</option>
-                              <option value="TPU (Flexible / Caoutchouteux)">TPU (Flexible, joints/coques)</option>
-                              <option value="Autre / Je ne sais pas">Autre / Conseil requis</option>
-                            </select>
-                          </div>
-
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
-                            <label htmlFor="printcolor-select">Style de couleur &amp; Finition</label>
-                            <select 
-                              id="printcolor-select" 
-                              className="builder-select"
-                              value={projectData.epoxy}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, epoxy: e.target.value }))}
-                            >
-                              <option value="">Sélectionnez un style...</option>
-                              <option value="Couleur unie simple">Couleur unie simple</option>
-                              <option value="Multi-couleurs précis (Bambu AMS)">Multi-couleurs précis (Bambu AMS)</option>
-                              <option value="Phosphorescent (Glow in the dark)">Phosphorescent (Glow-in-the-dark)</option>
-                              <option value="Transparent / Translucide">Transparent / Translucide</option>
-                            </select>
-                          </div>
-                        </>
-                      )}
-
-                      {/* For Kumihimo bracelets */}
-                      {projectData.type === 'Bracelet Kumihimo' && (
-                        <>
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
-                            <label htmlFor="cord-select">Type de fil / Cordon</label>
-                            <select 
-                              id="cord-select"
-                              className="builder-select" 
-                              value={projectData.wood}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, wood: e.target.value }))}
-                            >
-                              <option value="">Sélectionnez une matière...</option>
-                              <option value="Soie artificielle (Lisse, brillant et élégant)">Soie artificielle (Finition brillante)</option>
-                              <option value="Coton ciré (Mat, style rustique et solide)">Coton ciré (Style mat/naturel)</option>
-                              <option value="Polyester haute résistance (Idéal sport/eau)">Polyester robuste</option>
-                            </select>
-                          </div>
-
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
-                            <label htmlFor="kumihimo-colors">Préférences de couleurs (ex: Bleu, Blanc, Or)</label>
-                            <input 
-                              type="text" 
-                              id="kumihimo-colors"
-                              className="builder-input"
-                              placeholder="Indiquez les couleurs souhaitées..."
-                              value={projectData.epoxy}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, epoxy: e.target.value }))}
-                            />
-                          </div>
-                        </>
-                      )}
-
-                      {/* For Drone photography/videography */}
-                      {projectData.type === 'Photo/Vidéo Drone' && (
-                        <>
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
-                            <label htmlFor="drone-service">Type de service requis</label>
-                            <select 
-                              id="drone-service"
-                              className="builder-select" 
-                              value={projectData.wood}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, wood: e.target.value }))}
-                            >
-                              <option value="">Sélectionnez un service...</option>
-                              <option value="Prises de vue Immobilières (Vente/Promotion)">Immobilier (Photos &amp; Vidéos)</option>
-                              <option value="Inspection de toiture / structures">Inspection de structures</option>
-                              <option value="Paysage / Suivi de chantier de construction">Suivi de chantier / Paysage</option>
-                              <option value="Événementiel / Créatif">Événementiel / Créatif</option>
-                            </select>
-                          </div>
-
-                          <div className="builder-form-group" style={{ gridColumn: '1 / -1' }}>
-                            <label htmlFor="drone-format">Format &amp; Résolution de livraison</label>
-                            <select 
-                              id="drone-format"
-                              className="builder-select" 
-                              value={projectData.epoxy}
-                              onChange={(e) => setProjectData(prev => ({ ...prev, epoxy: e.target.value }))}
-                            >
-                              <option value="">Sélectionnez un format...</option>
-                              <option value="4K Horizontal standard (YouTube, Web, TV)">4K Horizontal (Standard)</option>
-                              <option value="9:16 Vertical (Idéal TikTok, Instagram Reels)">9:16 Vertical (Réseaux sociaux)</option>
-                              <option value="Les deux formats (Optimisation complète)">Les deux formats (Complet)</option>
-                            </select>
-                          </div>
-                        </>
-                      )}
-
-                      {/* Table legs configurator (Only for tables) */}
-                      {projectData.type === 'Table rivière' && (
-                        <div className="builder-form-group" style={{ gridColumn: '1 / -1', marginTop: '20px' }}>
-                          <label>Style de piétement (Pattes de table)</label>
-                          <div className="legs-grid">
-                            {[
-                              { id: 'trapeze', title: 'Pieds Trapèze / H', emoji: '🪵', desc: 'Acier noir, style industriel moderne' },
-                              { id: 'x-shape', title: 'Pieds en X', emoji: '❌', desc: 'Design croisé classique et stable' },
-                              { id: 'hairpin', title: 'Pieds Épingle', emoji: '📍', desc: 'Look vintage mid-century épuré' },
-                              { id: 'spider', title: 'Pieds Mikado (Araignée)', emoji: '🕷️', desc: 'Pied central idéal pour les tables rondes' }
-                            ].map((leg) => (
-                              <div 
-                                key={leg.id} 
-                                className={`leg-card ${projectData.legs === leg.title ? 'active' : ''}`}
-                                onClick={() => setProjectData(prev => ({ ...prev, legs: leg.title }))}
-                              >
-                                <div className="leg-check">✓</div>
-                                <div className="leg-image-placeholder" style={{ fontSize: '1.8rem' }}>{leg.emoji}</div>
-                                <div className="leg-card-title">{leg.title}</div>
-                                <div className="leg-card-price" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{leg.desc}</div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Step 3: Dimensions & Notes */}
-                  {builderStep === 3 && (
-                    <div className="choices-grid" id="builder-step-3" style={{ display: 'flex', flexDirection: 'column' }}>
-                      {['Table rivière', 'Planche de présentation'].includes(projectData.type) ? (
-                        <div className="builder-form-group">
-                          <label>Dimensions souhaitées (pouces)</label>
-                          <div className="presets-grid">
-                            {projectData.type === 'Planche de présentation' ? [
-                              { id: 'small', title: 'Petite planche', desc: '10" x 14" x 0.75" (Apéro/Service)', dimensions: '14" x 10" x 0.75"' },
-                              { id: 'medium', title: 'Moyenne planche', desc: '12" x 18" x 1.0" (Standard)', dimensions: '18" x 12" x 1.0"' },
-                              { id: 'large', title: 'Grande planche', desc: '16" x 24" x 1.25" (Charcuterie géante)', dimensions: '24" x 16" x 1.25"' },
-                              { id: 'custom', title: 'Sur mesure', desc: 'Définissez vos propres dimensions', dimensions: 'custom' }
-                            ].map(p => (
-                              <div 
-                                key={p.id}
-                                className={`preset-card glass ${projectData.presetSize === p.id ? 'active' : ''}`}
-                                onClick={() => handleSelectPreset(p.id, p.dimensions)}
-                                style={{
-                                  padding: '12px',
-                                  borderRadius: '12px',
-                                  border: projectData.presetSize === p.id ? '2px solid var(--accent-epoxy)' : '1px solid var(--border-color)',
-                                  cursor: 'pointer',
-                                  background: projectData.presetSize === p.id ? 'rgba(176, 84, 156, 0.1)' : 'transparent',
-                                  textAlign: 'center',
-                                  transition: 'all 0.3s'
-                                }}
-                              >
-                                <div style={{ fontWeight: '600', fontSize: '0.9rem', color: '#fff' }}>{p.title}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>{p.desc}</div>
-                              </div>
-                            )) : [
-                              { id: 'small', title: 'Table Basse', desc: '36" x 20" x 1.5"', dimensions: '36" x 20" x 1.5"' },
-                              { id: 'medium', title: 'Table de repas moyenne', desc: '60" x 36" x 1.75" (4-6 pers.)', dimensions: '60" x 36" x 1.75"' },
-                              { id: 'large', title: 'Table de repas grande', desc: '84" x 40" x 2.0" (6-8 pers.)', dimensions: '84" x 40" x 2.0"' },
-                              { id: 'custom', title: 'Sur mesure', desc: 'Définissez vos propres dimensions', dimensions: 'custom' }
-                            ].map(p => (
-                              <div 
-                                key={p.id}
-                                className={`preset-card glass ${projectData.presetSize === p.id ? 'active' : ''}`}
-                                onClick={() => handleSelectPreset(p.id, p.dimensions)}
-                                style={{
-                                  padding: '12px',
-                                  borderRadius: '12px',
-                                  border: projectData.presetSize === p.id ? '2px solid var(--accent-epoxy)' : '1px solid var(--border-color)',
-                                  cursor: 'pointer',
-                                  background: projectData.presetSize === p.id ? 'rgba(176, 84, 156, 0.1)' : 'transparent',
-                                  textAlign: 'center',
-                                  transition: 'all 0.3s'
-                                }}
-                              >
-                                <div style={{ fontWeight: '600', fontSize: '0.9rem', color: '#fff' }}>{p.title}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>{p.desc}</div>
-                              </div>
-                            ))}
-                          </div>
-
-                          {projectData.presetSize === 'custom' && (
-                            <div className="custom-dimensions-inputs">
-                              <div className="builder-form-group">
-                                <label style={{ fontSize: '0.8rem' }}>Longueur (L - pouces)</label>
-                                <input 
-                                  type="number" 
-                                  className="builder-input" 
-                                  placeholder='ex: 18'
-                                  value={projectData.length || ''}
-                                  onChange={(e) => handleCustomDimensionChange('length', e.target.value)}
-                                />
-                              </div>
-                              <div className="builder-form-group">
-                                <label style={{ fontSize: '0.8rem' }}>Largeur (W - pouces)</label>
-                                <input 
-                                  type="number" 
-                                  className="builder-input" 
-                                  placeholder='ex: 12'
-                                  value={projectData.width || ''}
-                                  onChange={(e) => handleCustomDimensionChange('width', e.target.value)}
-                                />
-                              </div>
-                              <div className="builder-form-group">
-                                <label style={{ fontSize: '0.8rem' }}>Épaisseur (T - pouces)</label>
-                                <input 
-                                  type="number" 
-                                  step="0.25"
-                                  className="builder-input" 
-                                  placeholder='ex: 1'
-                                  value={projectData.thickness || ''}
-                                  onChange={(e) => handleCustomDimensionChange('thickness', e.target.value)}
-                                />
-                              </div>
-                            </div>
-                          )}
-                          {(() => {
-                            const weight = calculateEstimatedWeight();
-                            if (!weight) return null;
-                            return (
-                              <div className="weight-calculator-badge glass scroll-reveal" style={{ marginTop: '10px', padding: '12px 18px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(176, 84, 156, 0.08)', border: '1px solid rgba(176, 84, 156, 0.25)' }}>
-                                <span style={{ fontSize: '1.2rem' }}>⚖️</span>
-                                <div>
-                                  <div style={{ fontSize: '0.85rem', color: '#fff', fontWeight: '600' }}>Poids théorique estimé :</div>
-                                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                                    Environ <strong>{weight.kg} kg</strong> ({weight.lbs} lbs) <span style={{ color: 'var(--text-muted)' }}>(pour le plateau seul)</span>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })()}
-                        </div>
-                      ) : (
-                        <div className="builder-form-group">
-                          <label htmlFor="input-dimensions">Dimensions approximatives (ex: 30" x 60" ou en mm)</label>
-                          <input 
-                            type="text" 
-                            id="input-dimensions"
-                            className="builder-input" 
-                            placeholder="Entrez les dimensions souhaitées"
-                            value={projectData.dimensions}
-                            onChange={(e) => setProjectData(prev => ({ ...prev, dimensions: e.target.value }))}
-                          />
-                        </div>
-                      )}
-
-                      <div className="builder-form-group">
-                        <label htmlFor="textarea-notes">Détails ou instructions spécifiques</label>
-                        <textarea 
-                          id="textarea-notes"
-                          className="builder-textarea" 
-                          placeholder="Décrivez votre vision pour cette pièce unique (forme, usage, style de grain, etc.)"
-                          value={projectData.notes}
-                          onChange={(e) => setProjectData(prev => ({ ...prev, notes: e.target.value }))}
-                        ></textarea>
-                      </div>
-
-                      <div className="builder-form-group">
-                        <label>Fichier de conception ou croquis (optionnel)</label>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                          Importez un croquis ou modèle (.jpg, .png, .svg, .stl) OU insérez un lien de partage (Google Drive, Thingiverse) ci-dessous.
-                        </p>
-                        
-                        {projectData.fileBase64 ? (
-                          <div className="file-upload-preview-container">
-                            {projectData.fileBase64.startsWith('data:image/') ? (
-                              <img src={projectData.fileBase64} alt="Preview" className="file-upload-preview" />
-                            ) : (
-                              <div className="file-upload-preview" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', fontSize: '1.2rem' }}>📄</div>
-                            )}
-                            <div className="file-upload-meta">
-                              <div className="file-upload-filename">{projectData.fileName}</div>
-                              <div className="file-upload-size">{projectData.fileSize}</div>
-                            </div>
-                            <button 
-                              type="button" 
-                              className="file-upload-remove"
-                              onClick={() => setProjectData(prev => ({ ...prev, fileBase64: '', fileName: '', fileSize: '' }))}
-                            >
-                              &times;
-                            </button>
-                          </div>
-                        ) : (
-                          <div 
-                            className="file-upload-wrapper"
-                            onClick={() => document.getElementById('builder-file-input').click()}
-                          >
-                            <span>📁 Cliquez pour choisir un fichier</span>
-                            <input 
-                              type="file" 
-                              id="builder-file-input" 
-                              style={{ display: 'none' }} 
-                              accept=".jpg,.jpeg,.png,.svg,.stl,.dxf,.obj"
-                              onChange={(e) => {
-                                const file = e.target.files[0];
-                                if (file) {
-                                  if (file.size > 2 * 1024 * 1024) {
-                                    showToast("Le fichier dépasse 2 Mo. Veuillez privilégier un lien cloud ci-dessous.", "error");
-                                    return;
-                                  }
-                                  const reader = new FileReader();
-                                  reader.onload = (uploadEvent) => {
-                                    setProjectData(prev => ({
-                                      ...prev,
-                                      fileBase64: uploadEvent.target.result,
-                                      fileName: file.name,
-                                      fileSize: (file.size / 1024).toFixed(1) + ' KB'
-                                    }));
-                                  };
-                                  reader.readAsDataURL(file);
-                                }
-                              }}
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Client live pricing estimate card */}
-                      {(() => {
-                        const est = calculateLiveEstimate(projectData);
-                        if (!est) return null;
-                        return (
-                          <div className="estimate-card glass" style={{
-                            marginTop: '25px',
-                            padding: '20px',
-                            borderRadius: '16px',
-                            border: '1px solid rgba(176, 84, 156, 0.3)',
-                            background: 'linear-gradient(135deg, rgba(30, 10, 25, 0.9) 0%, rgba(18, 0, 16, 0.95) 100%)',
-                            boxShadow: '0 8px 32px 0 rgba(176, 84, 156, 0.15)'
-                          }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-epoxy)', fontWeight: '600', marginBottom: '10px' }}>
-                              <Sparkles size={18} />
-                              <span>Estimation de Devis en Temps Réel</span>
-                            </div>
-                            <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff', margin: '10px 0' }}>
-                              {est.min.toLocaleString('fr-CA')} $ - {est.max.toLocaleString('fr-CA')} $ CAD
-                            </div>
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
-                              Cette estimation comprend :
-                              <ul style={{ paddingLeft: '20px', marginTop: '5px', listStyleType: 'circle' }}>
-                                {projectData.wood && <li>Essence : <strong>{projectData.wood.split(' ')[0]}</strong> {est.woodBF ? `(~${est.woodBF} BF)` : ''}</li>}
-                                {est.epoxyLiters > 0 && <li>Résine Époxy : <strong>{projectData.epoxy ? projectData.epoxy.split(' ')[0] : 'Inclus'}</strong> ({est.epoxyLiters} Litres)</li>}
-                                {projectData.legs && <li>Piétement : <strong>{projectData.legs}</strong></li>}
-                                <li>Main d'œuvre artisanale &amp; finition haut de gamme</li>
-                              </ul>
-                            </div>
-                            <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '12px', fontStyle: 'italic' }}>
-                              * Les prix sont indicatifs et dépendent de la complexité finale. Un devis officiel vous sera envoyé après validation de vos croquis.
-                            </p>
-                          </div>
-                        );
-                      })()}
-
-                      <div className="builder-form-group">
-                        <label htmlFor="input-cloud-link">Lien vers fichier de conception externe (ex: Google Drive, Dropbox, Thingiverse)</label>
-                        <input 
-                          type="url" 
-                          id="input-cloud-link"
-                          className="builder-input" 
-                          placeholder="https://drive.google.com/... ou https://thingiverse.com/..."
-                          value={projectData.cloudLink}
-                          onChange={(e) => setProjectData(prev => ({ ...prev, cloudLink: e.target.value }))}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Step 4: Contact Form & Summary */}
-                  {builderStep === 4 && (
-                    <form onSubmit={handleBuilderSubmit} className="choices-grid" id="builder-step-4" style={{ display: 'flex', flexDirection: 'column' }}>
-                      <div className="builder-summary">
-                        <h4 style={{ marginBottom: '15px', color: 'var(--accent-wood)' }}>Récapitulatif de votre demande :</h4>
-                        <div className="summary-row">
-                          <span className="summary-label">Projet :</span>
-                          <span className="summary-value">{projectData.type || 'Non spécifié'}</span>
-                        </div>
-                        <div className="summary-row">
-                          <span className="summary-label">Bois :</span>
-                          <span className="summary-value">{projectData.wood || 'Non spécifié'}</span>
-                        </div>
-                        <div className="summary-row">
-                          <span className="summary-label">Époxy :</span>
-                          <span className="summary-value">{projectData.epoxy || 'Non spécifié'}</span>
-                        </div>
-                        <div className="summary-row">
-                          <span className="summary-label">Taille :</span>
-                          <span className="summary-value">{projectData.dimensions || 'Non spécifié'}</span>
-                        </div>
-                        {(() => {
-                          const est = calculateLiveEstimate(projectData);
-                          if (!est) return null;
-                          return (
-                            <div className="summary-row" style={{ borderTop: '1px solid var(--border-color)', paddingTop: '10px', marginTop: '10px' }}>
-                              <span className="summary-label" style={{ color: 'var(--accent-epoxy)', fontWeight: 'bold' }}>Prix estimé :</span>
-                              <span className="summary-value" style={{ color: '#fff', fontWeight: 'bold', fontSize: '1.2rem' }}>{est.min.toLocaleString('fr-CA')} $ - {est.max.toLocaleString('fr-CA')} $ CAD</span>
-                            </div>
-                          );
-                        })()}
-                      </div>
-
-                      <div className="builder-form-group">
-                        <label htmlFor="builder-name">Votre Nom complet *</label>
-                        <input 
-                          type="text" 
-                          id="builder-name"
-                          className="builder-input" 
-                          required
-                          value={projectData.name}
-                          onChange={(e) => setProjectData(prev => ({ ...prev, name: e.target.value }))}
-                        />
-                      </div>
-
-                      <div className="form-row">
-                        <div className="builder-form-group">
-                          <label htmlFor="builder-email">Adresse Courriel *</label>
-                          <input 
-                            type="email" 
-                            id="builder-email"
-                            className="builder-input" 
-                            required
-                            value={projectData.email}
-                            onChange={(e) => setProjectData(prev => ({ ...prev, email: e.target.value }))}
-                          />
-                        </div>
-                        <div className="builder-form-group">
-                          <label htmlFor="builder-phone">Numéro de Téléphone</label>
-                          <input 
-                            type="tel" 
-                            id="builder-phone"
-                            className="builder-input"
-                            value={projectData.phone}
-                            onChange={(e) => setProjectData(prev => ({ ...prev, phone: e.target.value }))}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="loi25-consent-box" style={{ marginTop: '14px' }}>
-                        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.82rem', color: 'var(--text-secondary)', cursor: 'pointer', lineHeight: '1.45' }}>
-                          <input
-                            type="checkbox"
-                            required
-                            checked={builderConsentLoi25}
-                            onChange={(e) => setBuilderConsentLoi25(e.target.checked)}
-                            style={{ marginTop: '3px', accentColor: 'var(--accent-epoxy)' }}
-                          />
-                          <span>
-                            J'accepte que mes renseignements personnels soient recueillis par <strong>Evan Patruno Art</strong> afin d'établir ma soumission, conformément à la{' '}
-                            <button type="button" onClick={() => setPrivacyModalOpen(true)} className="loi25-link-btn">
-                              Politique de confidentialité (Loi 25 du Québec)
-                            </button>. *
-                          </span>
-                        </label>
-                      </div>
-                    </form>
-                  )}
-                </>
-              ) : (
-                <div className="success-message" id="builder-success">
-                  <div className="success-icon"><CheckCircle2 size={36} /></div>
-                  <h3 className="success-title">Demande Envoyée !</h3>
-                  <p className="success-text">
-                    Merci {projectData.name}. Votre demande de devis personnalisé pour un projet de type <strong>{projectData.type}</strong> a bien été enregistrée. Je vais l'étudier et vous recontacter sous 48 heures.
-                  </p>
-                  <button onClick={resetBuilder} className="btn-secondary" id="reset-builder-btn">Faire une autre demande</button>
-                </div>
-              )}
-            </div>
-
-            {!builderSubmitted && (
-              <div className="builder-actions">
-                <button 
-                  onClick={handlePrevStep} 
-                  className="btn-secondary" 
-                  disabled={builderStep === 1}
-                  style={{ opacity: builderStep === 1 ? 0.4 : 1, display: 'flex', alignItems: 'center', gap: '8px' }}
-                  id="btn-builder-prev"
-                >
-                  <ChevronLeft size={16} /> Retour
-                </button>
-                
-                {builderStep < 4 ? (
-                  <button 
-                    onClick={handleNextStep} 
-                    className="btn-primary"
-                    disabled={builderStep === 1 && !projectData.type}
-                    style={{ opacity: builderStep === 1 && !projectData.type ? 0.45 : 1, cursor: builderStep === 1 && !projectData.type ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
-                    id="btn-builder-next"
-                  >
-                    Suivant <ChevronRight size={16} />
-                  </button>
-                ) : (
-                  <button 
-                    onClick={handleBuilderSubmit} 
-                    className="btn-primary" 
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                    id="btn-builder-submit"
-                  >
-                    <Send size={16} /> Envoyer la demande
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-
         {/* HISTORIQUE DE PROJETS SECTION */}
         <section id="historique" className="scroll-reveal" style={{ borderBottom: '1px solid var(--border-color)' }}>
           <div className="section-header animate-fade-in">
-            <span className="editorial-catalog-tag">N° 04 — REGISTRE DES RÉALISATIONS &amp; ESTIMATIONS</span>
+            <span className="editorial-catalog-tag">N° 03 — REGISTRE DES RÉALISATIONS &amp; ESTIMATIONS</span>
             <h2 className="section-title">Historique des Projets &amp; Tarifs</h2>
             <p className="section-subtitle">
               Découvrez nos réalisations passées pour vous inspirer et estimer les tarifs de vos futurs projets sur mesure.
@@ -3840,33 +3060,18 @@ export default function App() {
                             
                             <button
                               onClick={() => {
-                                setProjectData({
-                                  type: est.category === 'board' ? 'Planche de présentation' : est.category === 'table' ? 'Table rivière' : est.category === 'jewelry' ? 'Bijou en bois/époxy' : est.category === 'lichtenberg' ? 'Fractale de Lichtenberg' : 'Découpe & Gravure laser',
-                                  wood: est.woodSpecies || '',
-                                  epoxy: est.epoxyVolume > 0 ? "Bleu océan translucide / Turquoise" : "Pas d'époxy (Bois brut ou gravure seule)",
-                                  legs: est.category === 'table' ? 'Pieds en X' : '',
-                                  dimensions: est.dimensions || '',
-                                  length: est.length || '',
-                                  width: est.width || '',
-                                  thickness: est.thickness || '',
-                                  presetSize: est.length ? 'custom' : '',
-                                  notes: `Inspiré par la référence historique : "${est.title}".`,
-                                  name: '',
-                                  email: '',
-                                  phone: '',
-                                  fileBase64: '',
-                                  fileName: '',
-                                  fileSize: '',
-                                  cloudLink: ''
-                                });
-                                setBuilderStep(3);
-                                setBuilderSubmitted(false);
-                                document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth' });
+                                setContactData(prev => ({
+                                  ...prev,
+                                  subject: `Projet similaire à : ${est.title}`,
+                                  message: `Bonjour Evan, je serais intéressé(e) par une pièce similaire à « ${est.title} » (${est.dimensions || 'dimensions à discuter'}).`
+                                }));
+                                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                                showToast("✉️ Demande pré-remplie dans le formulaire de contact");
                               }}
                               className="btn-primary"
                               style={{ padding: '8px 12px', fontSize: '0.75rem', borderRadius: '8px', cursor: 'pointer' }}
                             >
-                              Utiliser comme base
+                              Demander similaire
                             </button>
                           </div>
                         </div>
@@ -3882,7 +3087,7 @@ export default function App() {
         <section id="atelier" className="scroll-reveal">
           <div className="about-grid">
             <div className="about-text-col">
-              <span className="editorial-catalog-tag" style={{ alignSelf: 'flex-start', marginBottom: '10px' }}>N° 05 — L'ATELIER &amp; LA SIGNATURE</span>
+              <span className="editorial-catalog-tag" style={{ alignSelf: 'flex-start', marginBottom: '10px' }}>N° 04 — L'ATELIER &amp; LA SIGNATURE</span>
               <h2 className="section-title" style={{ textAlign: 'left' }}>L'Artiste derrière le Bois</h2>
               <h3>Evan Patruno</h3>
               <p>
@@ -6361,12 +5566,12 @@ export default function App() {
           <span>Galerie</span>
         </a>
         <a
-          href="#devis"
-          className={`mobile-tab-item ${activeSection === 'devis' && !mobileContactSheetOpen ? 'active' : ''}`}
+          href="#atelier"
+          className={`mobile-tab-item ${activeSection === 'atelier' && !mobileContactSheetOpen ? 'active' : ''}`}
           onClick={() => setMobileContactSheetOpen(false)}
         >
           <Sparkles size={19} />
-          <span>Sur mesure</span>
+          <span>L'Atelier</span>
         </a>
         <button
           type="button"
